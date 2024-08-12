@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8"/>
+    <title>layui</title>
+    <meta name="renderer" content="webkit"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
+    <link rel="stylesheet" href="../../lib/layui-v2.5.5/css/layui.css" media="all"/>
+    <link rel="stylesheet" href="../../css/public.css" media="all"/>
+    <link rel="stylesheet" href="../../js/inputTag/inputTag.css" media="all">
+    <style>
+        .andArea {
+            padding-top: 50px;
+        }
+
+        .layui-row-flex {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .layui-form-pane .layui-form-label {
+            width: 170px;
+
+        }
+
+        .layui-form-pane .layui-input-block {
+            margin-left: 170px;
+        }
+        .upload-class img{
+            width: 200px;
+        }
+    </style>
+</head>
+<body>
+<div class="layuimini-container">
+    <div class="layuimini-main">
+        <form lay-filter="upsertForm" class="layui-form layui-form-pane" method="post" id="upsertForm">
+            <div style="text-align: left; margin-top: 20px">
+                <div class="layui-form-item">
+                    <div style="text-align: left;">
+                        <span style="font-weight: bold">语言版本</span>
+                        <input id="TC" lay-filter="switchLang" name="language" value="TC" type="radio" checked><label for="TC" style="margin-left: -23px;">中文（繁体）</label>
+                        <input id="EN" lay-filter="switchLang" name="language" value="EN" type="radio"><label for="EN" style="margin-left: -23px;">English</label>
+                        <input id="CHS" lay-filter="switchLang" name="language" value="CHS" type="radio"><label for="CHS" style="margin-left: -23px;">中文（简体）</label>
+                        <input id="KR" lay-filter="switchLang" name="language" value="KR" type="radio"><label for="KR" style="margin-left: -23px;">韩语</label>
+                    </div>
+                </div>
+            </div>
+            <hr style="background-color: #0C0C0C"/>
+
+            <div>
+                <span style="font-weight: bold">基础信息</span>
+                <div class="layui-row layui-row-flex" style="margin-left: 24px;  margin-top: 10px;">
+                    <div class="layui-col-xs6">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">上传渠道</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="uploadType" placeholder="平台自营" autocomplete="off"
+                                       class="layui-input" value="平台自营" readonly>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label"><span style="color: red">*</span>视频名称</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="videoName" placeholder="" autocomplete="off"
+                                       lay-verify="required" class="layui-input">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label"><span style="color: red">*</span>归属圈子</label>
+                            <div class="layui-input-block">
+                                <select id="albumId" name="albumId" lay-verify="required" lay-search="">
+
+                                </select>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label"><span style="color: red">*</span>视频类型</label>
+                            <div class="layui-input-block">
+                                <select name="videoClass" lay-verify="required">
+                                    <option name="正片" value="1">正片</option>
+                                    <option name="剧集" value="2">剧集</option>
+                                    <option name="预告" value="3">预告</option>
+                                    <option name="片花" value="4">片花</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label"><span style="color: red">*</span>视频分类</label>
+                            <div class="layui-input-block">
+                                <select name="videoType" lay-verify="required">
+                                    <option name="电影" value="1">电影</option>
+                                    <option name="电视剧" value="2">电视剧</option>
+                                    <option name="综艺" value="3">综艺</option>
+                                    <option name="纪录片" value="4">纪录片</option>
+                                    <option name="动漫" value="5">动漫</option>
+                                    <option name="科幻" value="6">科幻</option>
+                                    <option name="少儿" value="7">少儿</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="layui-col-xs6">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">排序权重</label>
+                            <div class="layui-input-block">
+                                <input type="text" name="sort" placeholder="数值越大越靠前，用于推荐剧集排列显示" autocomplete="off"
+                                       lay-verify="numbers" class="layui-input">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">区域</label>
+                            <div class="layui-input-block">
+                                <select id="videoArea" name="videoArea" lay-verify="" lay-search="">
+
+                                </select>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">上映年份</label>
+                            <div class="layui-input-block">
+                                <input type="text" id="startTime" name="startTime" placeholder="" autocomplete="off"
+                                       lay-verify="numbers" class="layui-input">
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">视频时长（秒）</label>
+                            <div class="layui-input-block">
+                                <input type="text" id="duration" name="duration" placeholder="" autocomplete="off"
+                                       lay-verify="numbers" class="layui-input">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="layui-col-xs12">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">标签</label>
+                            <div class="layui-input-block">
+                                <div class="fairy-tag-container">
+                                    <input type="text" placeholder="回车生成标签" name="label" class="fairy-tag-input tag1"
+                                           autocomplete="off" value="">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="layui-col-xs12">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label"><span style="color: red">*</span>视频描述</label>
+                            <div class="layui-input-block">
+                                <textarea name="description" id="description" lay-verify="required|descLength"
+                                          placeholder="请输入内容"
+                                          class="layui-textarea"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="layui-col-xs6">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label"><span style="color: red">*</span>导演</label>
+                            <div class="layui-input-block">
+                                <div class="fairy-tag-container">
+                                    <input type="text" placeholder="回车生成标签" id="director" name="director"
+                                           lay-verify="isEmpty"
+                                           class="fairy-tag-input tag2" autocomplete="off" value="">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label"><span style="color: red">*</span>主演</label>
+                            <div class="layui-input-block">
+                                <div class="fairy-tag-container">
+                                    <input type="text" placeholder="回车生成标签" name="leads" lay-verify="isEmpty"
+                                           class="fairy-tag-input tag3" autocomplete="off" value="">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="layui-col-xs6">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">编剧</label>
+                            <div class="layui-input-block">
+                                <div class="fairy-tag-container">
+                                    <input type="text" placeholder="回车生成标签" name="screenwriter"
+                                           class="fairy-tag-input tag4" autocomplete="off" value="">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="layui-form-item">
+                            <label class="layui-form-label">制片人</label>
+                            <div class="layui-input-block">
+                                <div class="fairy-tag-container">
+                                    <input type="text" placeholder="回车生成标签" name="filmProducer"
+                                           class="fairy-tag-input tag5" autocomplete="off" value="">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="layui-row layui-row-flex">
+                        <div class="layui-col-xs24 layui-form-item">
+                            <label class="layui-form-label"><span style="color: red">*</span>横版</label>
+                            <div class="layui-input-inline" style="width: 166px; margin-right: -40px;">
+                                <button type="button" class="layui-btn" id="picturePathHoriBtn">
+                                    <i class="layui-icon">&#xe67c;</i>点击上传
+                                </button>
+                                <div id="picturePathHoriDiv" class="upload-class"></div>
+                            </div>
+                            <div class="layui-input-inline" style="width: 164px;color: #b5aaaa;">
+                                建议宽高比 16:9（1280*720）
+                            </div>
+                            <label class="layui-form-label">竖版</label>
+                            <div class="layui-input-inline" style="width: 166px; margin-right: -40px;">
+                                <button type="button" class="layui-btn" id="picturePathVertBtn">
+                                    <i class="layui-icon">&#xe67c;</i>点击上传
+                                </button>
+                                <div id="picturePathVertDiv" class="upload-class"></div>
+                            </div>
+                            <div class="layui-input-inline" style="color: #b5aaaa;">
+                                建议宽高比 40:27（1280*864）
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <span style="font-weight: bold">上传人信息</span>
+                <div class="layui-row layui-row-flex" style="margin-left: 24px;  margin-top: 10px;">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label"><span style="color: red">*</span>上传人</label>
+                        <div class="layui-input-block">
+                            <select id="uploadPerson" name="uploadPerson" lay-verify="required" lay-search="">
+
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <span style="font-weight: bold">特殊信息</span>
+                <div class="layui-row layui-row-flex" style="margin-left: 24px;  margin-top: 10px;">
+                    <div class="layui-col-xs6">
+                        <div class="layui-form-item">
+                            <label class="layui-form-label"><span style="color: red">*</span>观看权限</label>
+                            <div class="layui-input-block">
+                                <select name="authority" lay-verify="required" id="authority" lay-filter="authority">
+                                    <option value="全网通用">全网通用</option>
+                                    <option value="会员专属">会员专属</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="layui-form-item" id="isPayDiv" style="display: none">
+                            <label class="layui-form-label"><span style="color: red">*</span>是否收费</label>
+                            <div class="layui-input-block">
+                                <select id="isPay" name="isPay" lay-verify="" lay-filter="isPay">
+                                    <option value="否">否</option>
+                                    <option value="是">是</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="layui-row layui-row-flex" style="margin-left: 24px;  margin-top: 10px; display: none"
+                     id="paymentAmountDiv">
+                    <div class="layui-col-xs24 layui-form-item">
+                        <label class="layui-form-label"><span style="color: red">*</span>收费金额</label>
+                        <div class="layui-input-inline">
+                            <input type="text" name="paymentAmount" placeholder="" autocomplete="off"
+                                   lay-verify="require" value="0" class="layui-input">
+                        </div>
+                        <div class="layui-input-inline">
+                            <div class="layui-input-line" style="width: 100px">
+                                <select name="tokenType" lay-verify="require">
+                                    <option value="BTC">BTC</option>
+                                    <option value="ETH">ETH</option>
+                                    <option value="ATTA">ATTA</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="layui-form-item">
+                    <button class="layui-btn preservation" type="button" lay-submit="" lay-filter="save">暂存</button>
+                    <button class="layui-btn preservation" type="button" lay-submit="" lay-filter="submit">发布上线</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<script src="../../lib/jquery-3.4.1/jquery-3.4.1.min.js" charset="utf-8"></script>
+<script src="../../js/inputTag/inputTag.js"></script>
+<script src="../../lib/api/api.js" charset="utf-8"></script>
+<script src="../../lib/layui-v2.5.5/layui.js" charset="utf-8"></script>
+<!-- 引入js -->
+<script src="../../lib/picmanager/picmanager.js" charset="utf-8"></script>
+<script src="../../lib/util/util.js" charset="utf-8"></script>
+<script src="../../js/lay-config.js?v=1.0.4" charset="utf-8"></script>
+<!-- 注意：如果你直接复制所有代码到本地，上述js路径需要改成你本地的 -->
+<script type="text/javascript">
+    layui.use(['jquery', 'form', 'upload', 'commonAdmin', 'laydate', 'layedit'], function () {
+        let form = layui.form,
+            layer = layui.layer,
+            laydate = layui.laydate,
+            upload = layui.upload;
+        let picturePathHoriDiv = new Picmanager("picturePathHoriDiv", 1);
+        let picturePathVertDiv = new Picmanager("picturePathVertDiv", 1);
+        let labelPlu, directorPlu, leadsPlu, screenwriterPlu, filmProducerPlu;
+        //上映年份
+        laydate.render({
+            elem: '#startTime',
+            type: 'year',
+            trigger: 'click',
+            format: 'yyyy'
+        });
+        //区域
+        function initVideoArea(lang) {
+            let videoArea = $("#videoArea");
+            videoArea.empty();
+            videoArea.append("<option value=''>直接选择或搜索选择</option>");
+            $.getJSON("../../api/locale.json", function (data) {
+                $.each(data, function (infoIndex, info) {
+                    if (lang == 'TC') {
+                        videoArea.append("<option  value='" + info.tc + "'>" + info.name + "</option>")
+                    } else if (lang == 'EN') {
+                        videoArea.append("<option  value='" + info.en + "'>" + info.name + "</option>")
+                    }  else if (lang == 'KR') {
+                        videoArea.append("<option  value='" + info.kr + "'>" + info.name + "</option>")
+                    }  else {
+                        videoArea.append("<option  value='" + info.name + "'>" + info.name + "</option>");
+                    }
+                });
+                form.render();
+            });
+        }
+
+        //归属圈子
+        function flushAlbum(language, chooseId) {
+            selectAlbumList(language, function (data) {
+                let albumId = $("#albumId");
+                albumId.empty();
+                albumId.append("<option value=''>直接选择或搜索选择</option>");
+                for (let i = 0; i < data.length; i++) {
+                    if (chooseId == data[i].albumId) {
+                        albumId.append("<option  value='" + data[i].albumId + "' selected='selected'>" + data[i].albumName + "</option>");
+                    } else {
+                        albumId.append("<option  value='" + data[i].albumId + "'>" + data[i].albumName + "</option>");
+                    }
+                }
+                form.render();
+            });
+        }
+
+        //观看权限
+        form.on('select(authority)', function (data) {
+            if (data.value) {
+                if (data.value == '会员专属') {
+                    $('#isPayDiv').show();
+                } else {
+                    $('#isPayDiv').hide();
+                }
+                if ($('#isPayDiv').val() == '是') {
+                    $('#paymentAmountDiv').show();
+                } else {
+                    $('#paymentAmountDiv').hide();
+                }
+            }
+        });
+        //是否收费
+        form.on('select(isPay)', function (data) {
+            if (data.value) {
+                if (data.value == '是') {
+                    $('#paymentAmountDiv').show();
+                } else {
+                    $('#paymentAmountDiv').hide();
+                    $('input[name="paymentAmount"]').val(0);
+                }
+            }
+        });
+
+        //主图
+        upload.render({
+            elem: '#picturePathHoriBtn', //绑定元素
+            accept: 'images',
+            multiple: false
+            , url: '/admin/v2/file/upload' //上传接口
+            , done: function (res) {
+                //上传完毕回调
+                picturePathHoriDiv.addFile(res.data)
+            }
+            , error: function () {
+                //请求异常回调
+            }
+        });
+        //附图
+        upload.render({
+            elem: '#picturePathVertBtn', //绑定元素
+            accept: 'images',
+            multiple: false
+            , url: '/admin/v2/file/upload' //上传接口
+            , done: function (res) {
+                //上传完毕回调
+                picturePathVertDiv.addFile(res.data)
+            }
+            , error: function () {
+                //请求异常回调
+            }
+        });
+
+        //上传人
+        function flushUploadPerson(id) {
+            selectUploadPerson({}, function (data) {
+                let uploadPerson = $("#uploadPerson");
+                uploadPerson.empty();
+                uploadPerson.append("<option value=''>直接模糊搜索</option>");
+                for (let i = 0; i < data.length; i++) {
+                    if (id==data[i].id){
+                        uploadPerson.append("<option  value='" + data[i].id + "' selected='selected'>" + data[i].name + "</option>");
+                    }else{
+                        uploadPerson.append("<option  value='" + data[i].id + "'>" + data[i].name + "</option>");
+                    }
+                }
+                form.render();
+            });
+        }
+
+        //新建、编辑首次进入页面-渲染页面数据
+        let id = getUrlParam("id");
+        let videoId = getUrlParam("videoId");
+        let language = getUrlParam("language");
+        if (null != id && id != '') {
+            filedIsReadOnly(language);
+            initVideoArea(language);
+            initVideoData(videoId, language);
+        } else {
+            initVideoArea('TC');
+            //标签
+            labelPlu = initInputTags('.tag1', [], 'label');
+            //导演
+            directorPlu = initInputTags('.tag2', [], 'director');
+            //主演
+            leadsPlu = initInputTags('.tag3', [], 'leads');
+            //编剧
+            screenwriterPlu = initInputTags('.tag4', [], 'screenwriter');
+            //制片人
+            filmProducerPlu = initInputTags('.tag5', [], 'filmProducer');
+            //所属专辑
+            flushAlbum($('input[name="language"][checked]').val());
+            //上传人
+            flushUploadPerson();
+            filedIsReadOnly('TC');
+        }
+
+        //切换语言版本：刷新表单数据
+        form.on('radio(switchLang)', function (obj) {
+            //所属专辑
+            filedIsReadOnly(obj.value);
+            initVideoArea(obj.value);
+            if (obj.value && videoId) {
+                getOneVideoLang({'videoId': videoId, 'lang': obj.value}, function (resp) {
+                    /**二次新建、编辑逻辑**/
+                    //清空表单数据
+                    $("#upsertForm")[0].reset();
+                    $(obj.elem).prop('checked', true)
+                    form.render();
+                    //删除标签输入框内容
+                    labelPlu.clearData();
+                    directorPlu.clearData();
+                    leadsPlu.clearData();
+                    screenwriterPlu.clearData();
+                    filmProducerPlu.clearData();
+                    //清除图片
+                    $('#picturePathHoriDiv').html('');
+                    $('#picturePathVertDiv').html('');
+                    //隐藏页面标签
+                    $('#isPayDiv').hide();
+                    $('#paymentAmountDiv').hide();
+                    language = obj.value;
+                    if (null != resp) {
+                        /*******编辑*******/
+                        id = resp['id'];
+                        initFormData(resp);
+                        //标签
+                        $('input[name="label"]').val('');
+                        let labelData = JSON.parse(resp['label'] == '' ? '[]' : resp['label']);
+                        if (labelData.length > 0) {
+                            for (let i = 0; i < labelData.length; i++) {
+                                labelPlu.elem.val(labelData[i]);
+                                labelPlu.createItem();
+                            }
+                        }
+                        //导演
+                        $('input[name="director"]').val('');
+                        let directorData = JSON.parse(resp['director'] == '' ? '[]' : resp['director']);
+                        if (directorData.length > 0) {
+                            for (let i = 0; i < directorData.length; i++) {
+                                directorPlu.elem.val(directorData[i]);
+                                directorPlu.createItem();
+                            }
+                        }
+                        //主演
+                        $('input[name="leads"]').val('');
+                        let leadsData = JSON.parse(resp['leads'] == '' ? '[]' : resp['leads']);
+                        if (leadsData.length > 0) {
+                            for (let i = 0; i < leadsData.length; i++) {
+                                leadsPlu.elem.val(leadsData[i]);
+                                leadsPlu.createItem();
+                            }
+                        }
+                        //编剧
+                        $('input[name="leads"]').val('');
+                        let screenwriterData = JSON.parse(resp['screenwriter'] == '' ? '[]' : resp['screenwriter']);
+                        if (screenwriterData.length > 0) {
+                            for (let i = 0; i < screenwriterData.length; i++) {
+                                screenwriterPlu.elem.val(screenwriterData[i]);
+                                screenwriterPlu.createItem();
+                            }
+                        }
+                        //制片人
+                        $('input[name="filmProducer"]').val('');
+                        let filmProducerData = JSON.parse(resp['filmProducer'] == '' ? '[]' : resp['filmProducer']);
+                        if (filmProducerData.length > 0) {
+                            for (let i = 0; i < filmProducerData.length; i++) {
+                                filmProducerPlu.elem.val(filmProducerData[i]);
+                                filmProducerPlu.createItem();
+                            }
+                        }
+                    } else {
+                        /*******第二次新建*******/
+                        //id清空，新生成记录
+                        id = '';
+                        $('select[name="albumId"]').val('');
+                        $('select[name="uploadPerson"]').val('');
+                        form.render();
+                        //非编辑字段同步到其他语言版本
+                        if (obj.value != 'TC') {
+                            selectOneAlbumRecord({'albumId': videoId, 'language': obj.value}, function (albumResp) {
+                                flushAlbum(obj.value,albumResp.albumId);
+                                $('select[name="albumId"]').val(albumResp.albumId);
+                                $('select[name="uploadClass"]').val(albumResp.uploadClass);
+                                $('select[name="uploadType"]').val(albumResp.uploadType);
+
+                                $('select[name="uploadPerson"]').val(albumResp.uploadPerson);
+
+                                $('select[name="authority"]').val(albumResp.authority);
+                                $('select[name="isPay"]').val(albumResp.isPay);
+                                $('select[name="tokenType"]').val(albumResp.tokenType);
+                                $('input[name="paymentAmount"]').val(albumResp.paymentAmount);
+
+                                //特殊信息组件及数据处理
+                                if (albumResp.authority == '会员专属') {
+                                    $('#isPayDiv').show();
+                                } else {
+                                    $('#isPayDiv').hide();
+                                    $('#paymentAmountDiv').hide();
+                                }
+                                if (albumResp.authority == '会员专属' && parseFloat(albumResp.paymentAmount) > 0) {
+                                    $('#paymentAmountDiv').show();
+                                    $('#isPay').val('是');
+                                } else {
+                                    $('#paymentAmountDiv').hide();
+                                }
+                                form.render();
+                            });
+                        }
+                    }
+                });
+            } else {
+                /*******第一次新建*******/
+                //第一次新建清空表单数据
+                $("#upsertForm")[0].reset();
+                $(obj.elem).prop('checked', true);
+                form.render();
+                flushAlbum(obj.value);
+                //删除标签输入框内容
+                labelPlu.clearData();
+                directorPlu.clearData();
+                leadsPlu.clearData();
+                screenwriterPlu.clearData();
+                filmProducerPlu.clearData();
+                labelPlu.elem.text('');
+                directorPlu.elem.text('');
+                leadsPlu.elem.text('');
+                screenwriterPlu.elem.text('');
+                filmProducerPlu.elem.text('');
+                //清除图片
+                $('#picturePathHoriDiv').html('');
+                $('#picturePathVertDiv').html('');
+                //隐藏页面标签
+                $('#isPayDiv').hide();
+                $('#paymentAmountDiv').hide();
+                language = $('input[name="language"]').val();
+            }
+        });
+
+        //自定义校验：导演、主演内容不能为空
+        form.verify({
+            isEmpty: function (value, item) {
+                if ($(item).text() == '') {
+                    return '必填项不能为空';
+                }
+            },
+            descLength: function (value, item) {
+                if (value.length > 1000) {
+                    return '最多1000个字符';
+                }
+            },
+            numbers: [/(^$)|^\d+$/, '只能填写数字']
+        });
+
+        //表单暂存
+        form.on('submit(save)', function (data) {
+            let paramData = buildCommonUpsertParam(data);
+            paramData['status'] = 0;
+            if (null != id && id != '') {
+                paramData['id'] = id;
+                paramData['videoId'] = videoId;
+                videoEdit(paramData, function () {
+                    let index = parent.layer.getFrameIndex(window.name);
+                    parent.layer.close(index);
+                })
+            } else {
+                // 单击之后提交按钮不可选,防止重复提交
+                var DISABLED = 'layui-btn-disabled';
+                // 增加样式
+                $('.preservation').addClass(DISABLED);
+                // 增加属性
+                $('.preservation').attr('disabled', 'disabled');
+                if (videoId) {
+                    paramData['videoId'] = videoId;
+                }
+                videoEdit(paramData, function () {
+                    let index = parent.layer.getFrameIndex(window.name);
+                    parent.layer.close(index);
+                })
+            }
+            return false;
+        })
+        //表单提交
+        form.on('submit(submit)', function (data) {
+            let paramData = buildCommonUpsertParam(data);
+            paramData['status'] = 1;
+            if (null != id && id != '') {
+                paramData['id'] = id;
+                paramData['videoId'] = videoId;
+                videoEdit(paramData, function () {
+                    let index = parent.layer.getFrameIndex(window.name);
+                    parent.layer.close(index);
+                })
+            } else {
+                // 单击之后提交按钮不可选,防止重复提交
+                var DISABLED = 'layui-btn-disabled';
+                // 增加样式
+                $('.preservation').addClass(DISABLED);
+                // 增加属性
+                $('.preservation').attr('disabled', 'disabled');
+                if (videoId) {
+                    paramData['videoId'] = videoId;
+                }
+                videoEdit(paramData, function () {
+                    let index = parent.layer.getFrameIndex(window.name);
+                    parent.layer.close(index);
+                })
+            }
+            return false;
+        })
+
+        //初始化数据
+        function initVideoData(videoId, language) {
+            getOneVideoLang({'videoId': videoId, 'lang': language}, function (data) {
+                if (null == data) return;
+                initFormData(data);
+                //标签输入框数据
+                //标签
+                labelPlu = initInputTags('.tag1', JSON.parse(data['label'] == '' ? '[]' : data['label']), 'label');
+                //导演
+                directorPlu = initInputTags('.tag2', JSON.parse(data['director'] == '' ? '[]' : data['director']), 'director');
+                //主演
+                leadsPlu = initInputTags('.tag3', JSON.parse(data['leads'] == '' ? '[]' : data['leads']), 'leads');
+                //编剧
+                screenwriterPlu = initInputTags('.tag4', JSON.parse(data['screenwriter'] == '' ? '[]' : data['screenwriter']), 'screenwriter');
+                //制片人
+                filmProducerPlu = initInputTags('.tag5', JSON.parse(data['filmProducer'] == '' ? '[]' : data['filmProducer']), 'filmProducer');
+            }, function () {
+                let index = parent.layer.getFrameIndex(window.name);
+                parent.layer.close(index);
+                parent.layer.confirm('当前记录不存在，无法更新！')
+            })
+        }
+
+        //处理表单提交数据
+        function buildCommonUpsertParam(data) {
+            //附件值
+            let picturePathHoriPaths = picturePathHoriDiv.collectPaths();
+            let picturePathVertPaths = picturePathVertDiv.collectPaths();
+            //不能同时为空
+            if (picturePathHoriPaths == '' && picturePathVertPaths == '') {
+                layer.alert('横板、竖版封面图至少上传一个', {title: '提示', shadeClose: true})
+                throw "终止程序执行";
+            }
+            //是否收费为’是‘，收费金额需大于零
+            if ($('#isPay').select().val() === '是' && parseFloat($('input[name="paymentAmount"]').val()) <= 0) {
+                layer.alert('{收费金额}需大于零');
+                throw "终止程序执行";
+            }
+            filedIsReadOnly('TC');
+            let formObj = serializeObject(data.form);
+            formObj['picturePathHori'] = picturePathHoriPaths.join(',');
+            formObj['picturePathVert'] = picturePathVertPaths.join(',');
+            //输入框标签类型字段赋值
+            formObj['label'] = $('input[name="label"]').text();
+            formObj['director'] = $('#director').text();
+            formObj['leads'] = $('input[name="leads"]').text();
+            formObj['screenwriter'] = $('input[name="screenwriter"]').text();
+            formObj['filmProducer'] = $('input[name="filmProducer"]').text();
+            return formObj;
+        }
+
+        //初始化表单数据
+        function initFormData(data) {
+            form.val('upsertForm', data);
+            form.render();
+            flushAlbum(language,data.albumId);
+            flushUploadPerson(data.uploadPerson);
+            //附件数据
+            picturePathHoriDiv.addFile(data['picturePathHori']);
+            picturePathVertDiv.addFile(data['picturePathVert']);
+            //特殊信息组件及数据处理
+            if (data['authority'] == '会员专属') {
+                $('#isPayDiv').show();
+            } else {
+                $('#isPayDiv').hide();
+                $('#paymentAmountDiv').hide();
+            }
+            if (data['authority'] == '会员专属' && parseFloat(data['paymentAmount']) > 0) {
+                $('#paymentAmountDiv').show();
+                $('#isPay').val('是');
+                form.render();
+            } else {
+                $('#paymentAmountDiv').hide();
+            }
+        }
+
+        //标签输入框初始化：该组件一个对象只能初始化一次，如果需要动态赋值，则需手动循环创建标签，否则多个对象值混淆
+        function initInputTags(tag, data, inputName) {
+            //清除表单赋值
+            $('input[name="' + inputName + '"]').val('');
+            if (data.length > 0) {
+                $('input[name="' + inputName + '"]').text(JSON.stringify(data));
+            }
+            return inputTag.render({
+                elem: tag,
+                data: data,//初始值
+                permanentData: [],//不允许删除的值
+                removeKeyNum: 8,//删除按键编号 默认，BackSpace 键
+                createKeyNum: 13,//创建按键编号 默认，Enter 键
+                beforeCreate: function (data, value) {//添加前操作，必须返回字符串才有效
+                    return value;
+                },
+                onChange: function (data, value, type) {
+                    $('input[name="' + inputName + '"]').text(JSON.stringify(data));
+                }
+            })
+        }
+
+        //字段编辑控制
+        function filedIsReadOnly(language) {
+            //语言版本：第一次新增，繁体可点，其他版本禁用
+            $('input[name="language"]').each(function () {
+                if ($(this).val() == 'TC') {
+                    $(this).attr('disabled', false);
+                } else {
+                    //第一次新增：语言版本只读
+                    if ((null == id || id == '') && (null == videoId || videoId == '')) {
+                        $(this).attr('disabled', true);
+                    }
+                }
+            });
+            //归属圈子、视频类型、视频分类、上传人、特殊信息字段，繁体可编辑，其他语言版本只读
+            if (language == 'TC') {
+                //归属圈子、视频类型、视频分类、上传人、特殊信息可编辑
+                $('select[name="albumId"]').removeAttr('disabled');
+                $('select[name="videoClass"]').removeAttr('disabled');
+                $('select[name="videoType"]').removeAttr('disabled');
+                $('select[name="uploadPerson"]').removeAttr('disabled');
+
+                $('select[name="authority"]').removeAttr('disabled');
+                $('select[name="isPay"]').removeAttr('disabled');
+                $('input[name="paymentAmount"]').removeAttr('readonly');
+                $('select[name="tokenType"]').removeAttr('disabled');
+            } else {
+                //归属圈子、视频类型、视频分类、上传人、特殊信息只读
+                $('select[name="albumId"]').attr("disabled", "disabled");
+                $('select[name="videoClass"]').attr("disabled", "disabled");
+                $('select[name="videoType"]').attr("disabled", "disabled");
+                $('select[name="uploadPerson"]').attr("disabled", "disabled");
+
+                $('select[name="authority"]').attr('disabled', 'disabled');
+                $('select[name="isPay"]').attr('disabled', 'disabled');
+                $('input[name="paymentAmount"]').attr('readonly', 'readonly');
+                $('select[name="tokenType"]').attr('disabled', 'disabled');
+
+            }
+        }
+    });
+
+</script>
+
+</body>
+</html>

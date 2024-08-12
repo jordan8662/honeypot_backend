@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8"/>
+    <title>layui</title>
+    <meta name="renderer" content="webkit"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
+    <link rel="stylesheet" href="../../lib/layui-v2.5.5/css/layui.css" media="all"/>
+    <link rel="stylesheet" href="../../lib/picmanager/picmanager.css" media="all"/>
+    <link rel="stylesheet" href="../../css/public.css" media="all"/>
+    <link rel="stylesheet" href="../../js/inputTag/inputTag.css" media="all">
+    <style>
+        .andArea {
+            padding-top: 50px;
+        }
+
+        .layui-row-flex {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .layui-form-pane .layui-form-label {
+            width: 170px;
+
+        }
+
+        .layui-form-pane .layui-input-block {
+            margin-left: 170px;
+        }
+    </style>
+</head>
+<body>
+<div class="layuimini-container">
+    <div class="layuimini-main">
+        <form lay-filter="upsertForm" class="layui-form layui-form-pane" method="post" id="upsertForm">
+
+            <div style="text-align: left; margin-top: 20px">
+                <span style="font-weight: bold">精灵详情</span>
+                <div class="layui-row layui-row-flex" style="margin-left: 24px;  margin-top: 10px;">
+
+                    <div class="layui-form-item">
+                        <label class="layui-form-label"><span style="color: red">*</span>精灵昵称</label>
+                        <div class="layui-input-block">
+                            <input type="text" name="name" placeholder="" autocomplete="off"
+                                   lay-verify="required" class="layui-input" disabled>
+                        </div>
+                    </div>
+
+                    <div class="layui-row layui-row-flex">
+                        <div class="layui-col-xs24 layui-form-item">
+                            <label class="layui-form-label"><span style="color: red">*</span>头像</label>
+                            <!--<div class="layui-input-inline">
+                                <button type="button" class="layui-btn" id="picturePathHoriBtn">
+                                    <i class="layui-icon">&#xe67c;</i>点击上传图片
+                                </button>
+                            </div>-->
+                            <!--<label class="layui-form-label">竖版</label>-->
+                            <!--<div class="layui-input-inline">
+                                <button type="button" class="layui-btn" id="picturePathVertBtn">
+                                    <i class="layui-icon">&#xe67c;</i>点击上传图片
+                                </button>
+                            </div>-->
+                            <div>
+                                <div class="layui-input-inline">
+                                    <div id="picturePathHoriDiv"></div>
+                                </div>
+                                <!--<div class="layui-input-inline">
+                                    <div id="picturePathVertDiv"></div>
+                                </div>-->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </form>
+    </div>
+</div>
+<script src="../../lib/jquery-3.4.1/jquery-3.4.1.min.js" charset="utf-8"></script>
+<script src="../../js/inputTag/inputTag.js"></script>
+<script src="../../lib/api/api.js" charset="utf-8"></script>
+<script src="../../lib/layui-v2.5.5/layui.js" charset="utf-8"></script>
+<!-- 引入js -->
+<script src="../../lib/picmanager/picmanager.js" charset="utf-8"></script>
+<script src="../../lib/util/util.js" charset="utf-8"></script>
+<script src="../../js/lay-config.js?v=1.0.4" charset="utf-8"></script>
+<!-- 注意：如果你直接复制所有代码到本地，上述js路径需要改成你本地的 -->
+<script type="text/javascript">
+    layui.use(['jquery', 'form', 'upload', 'commonAdmin', 'laydate', 'layedit'], function () {
+        let form = layui.form,
+            layer = layui.layer,
+            laydate = layui.laydate,
+            upload = layui.upload;
+        let picturePathHoriDiv = new Picmanager("picturePathHoriDiv");
+        let labelPlu, directorPlu, leadsPlu, screenwriterPlu, filmProducerPlu;
+
+        //主图
+        upload.render({
+            elem: '#picturePathHoriBtn', //绑定元素
+            accept: 'file',
+            multiple: false
+            , url: '/admin/v2/file/upload' //上传接口
+            , done: function (res) {
+                //上传完毕回调
+                picturePathHoriDiv.addFile(res.data)
+            }
+            , error: function () {
+                //请求异常回调
+            }
+        });
+
+        //新建、编辑首次进入页面-渲染页面数据
+        let id = getUrlParam("id");
+        if (null != id && id != '') {
+            initVideoData(id);
+        }
+        //表单提交
+        form.on('submit(submit)', function (data) {
+            let paramData = buildCommonUpsertParam(data);
+            paramData['status'] = 1;
+            if (null != id && id != '') {
+                paramData['id'] = id;
+                if (id) {
+                    paramData['id'] = id;
+                }
+                attaSpiritEdit(paramData, function () {
+                    let index = parent.layer.getFrameIndex(window.name);
+                    parent.layer.close(index);
+                })
+            } else {
+                if (id) {
+                    paramData['id'] = id;
+                }
+                attaSpiritEdit(paramData, function () {
+                    let index = parent.layer.getFrameIndex(window.name);
+                    parent.layer.close(index);
+                })
+            }
+            return false;
+        })
+
+        //初始化数据
+        function initVideoData(id) {
+            getOneAttaSpirit({'id': id}, function (data) {
+                if (null == data) return;
+                initFormData(data);
+                disabledHtml();
+            }, function () {
+                let index = parent.layer.getFrameIndex(window.name);
+                parent.layer.close(index);
+                parent.layer.confirm('当前记录不存在，无法更新！')
+            })
+        }
+
+        //处理表单提交数据
+      /*  function buildCommonUpsertParam(data) {
+            //附件值
+            let picturePathHoriPaths = picturePathHoriDiv.collectPaths();
+            let formObj = serializeObject(data.form);
+            formObj['picturePathHori'] = picturePathHoriPaths.join(',');
+            //不能同时为空
+            if (picturePathHoriPaths == '' && picturePathVertPaths == '') {
+                layer.alert('横板、竖版封面图至少上传一个', {title: '提示', shadeClose: true})
+                throw "终止程序执行";
+            }
+            //输入框标签类型字段赋值
+            formObj['label'] = $('input[name="label"]').text();
+            formObj['director'] = $('#director').text();
+            formObj['leads'] = $('input[name="leads"]').text();
+            formObj['screenwriter'] = $('input[name="screenwriter"]').text();
+            formObj['filmProducer'] = $('input[name="filmProducer"]').text();
+            return formObj;
+        }
+*/
+        //初始化表单数据
+        function initFormData(data) {
+            form.val('upsertForm', data);
+            //附件数据
+            picturePathHoriDiv.addFile(data['avatarPic']);
+        }
+
+
+        //禁用页面组件
+        function disabledHtml() {
+            //标签禁止删除
+            $('.fairy-tag-container a').remove();
+            //隐藏删除按钮
+            $("#picturePathVertDiv .atlas-del").css({"display": "none"});
+            $("#picturePathHoriDiv .atlas-del").css({"display": "none"});
+        }
+    })
+    ;
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,18 @@
+server:
+  port: 8052
+
+spring:
+  ########-spring datasource-########ZLH@gmzx1%!
+  datasource:
+    druid:
+      type: com.alibaba.druid.pool.DruidDataSource
+      #账号配置
+      # 主库数据源
+      master:
+        driver-class-name: com.mysql.cj.jdbc.Driver
+#        url: jdbc:mysql://47.242.122.148:3306/bhousedao_prod?characterEncoding=UTF-8&useSSL=false&allowMultiQueries=true
+#        username: root
+#        password: House@20210808
+        url: jdbc:mysql://database-2.chp3rojpib7v.ap-east-1.rds.amazonaws.com:3306/bhousedao_prod?characterEncoding=UTF-8&useSSL=false&allowMultiQueries=true
+        username: admin
+        password: cGaeFsDKwWZVQWr

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>商品管理-商品列表</title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <link rel="stylesheet" href="../../lib/layui-v2.5.5/css/layui.css" media="all">
+    <link rel="stylesheet" href="../../css/public.css" media="all">
+    <style>
+        .laytable-cell-1-0-3 {
+            height: 100%;
+            max-width: 100%;
+        }
+
+        .laytable-cell-1-0-4 {
+            height: 100%;
+            max-width: 100%;
+        }
+
+        .layui-table-col-special .layui-table-cell {
+            height: auto;
+            white-space: normal;
+        }
+
+        .layui-table-col-special .layui-btn:nth-child(3) {
+            margin-left: 0;
+        }
+    </style>
+</head>
+<body>
+<div class="layuimini-container">
+    <div class="layuimini-main">
+        <fieldset class="table-search-fieldset">
+            <legend>搜索信息</legend>
+            <div style="margin: 10px 10px 10px 10px">
+                <form class="layui-form layui-form-pane" action="">
+                    <div class="layui-form-item">
+                        <div class="layui-inline">
+                            <label class="layui-form-label">商品名称</label>
+                            <div class="layui-input-inline">
+                                <input type="text" name="name" autocomplete="off" class="layui-input"
+                                       placeholder="商品名称"/>
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <label class="layui-form-label">类型</label>
+                            <div class="layui-input-inline">
+                                <select name="type" lay-verify="">
+                                    <option value="">全部</option>
+                                    <option value="1">购买商品</option>
+                                    <option value="2">兑换商品</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="layui-inline">
+                            <label class="layui-form-label">状态</label>
+                            <div class="layui-input-inline">
+                                <select name="status" lay-verify="">
+                                    <option value="">全部</option>
+                                    <option value="1">上架</option>
+                                    <option value="0">下架</option>
+                                    <!--<option value="100">删除</option>-->
+                                </select>
+                            </div>
+                            <div class="layui-inline">
+                                <button id="queryBtn" type="submit" class="layui-btn layui-btn-primary" lay-submit
+                                        lay-filter="data-search-btn"><i class="layui-icon"></i> 查 询
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </fieldset>
+
+        <script type="text/html" id="toolbar">
+            <div class="layui-btn-container">
+                <button class="layui-btn layui-btn-normal layui-btn-sm" lay-event="add">新增商品</button>
+            </div>
+        </script>
+
+        <table class="layui-hide" id="currentTableId" lay-filter="currentTableFilter"></table>
+
+        <script type="text/html" id="currentTableBar">
+            <a class="layui-btn layui-btn-xs layui-btn-normal" lay-event="edit">编辑</a>
+            {{#  if(d.status == 0 || d.status==null){ }}
+            <a class="layui-btn layui-btn-primary layui-btn-xs" lay-event="agree">上架</a>
+            {{#  } }}
+            {{#  if(d.status ==1){ }}
+            <a class="layui-btn layui-btn-xs  layui-btn-normal" lay-event="refuse">下架</a>
+            {{#  } }}
+            <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="delete">删除</a>
+        </script>
+    </div>
+</div>
+<script src="../../lib/layui-v2.5.5/layui.js" charset="utf-8"></script>
+<script src="../../js/lay-config.js" charset="utf-8"></script>
+<script src="../../lib/util/util.js" charset="utf-8"></script>
+<script src="../../lib/jquery-3.4.1/jquery-3.4.1.min.js" charset="utf-8"></script>
+<script src="../../lib/api/api.js" charset="utf-8"></script>
+<script>
+
+    function getTableParam() {
+        let tableParam = {}
+        tableParam['clazz'] = "com.atta.entity.ConfigCommodity"
+        tableParam['name'] = convertEmptyToNull($("input[name='name']").val());
+        tableParam['type'] = convertEmptyToNull($("select[name='type']").val());
+        tableParam['status'] = convertEmptyToNull($("select[name='status']").val());
+
+        tableParam['orders'] = [{
+            column: 'createTime',
+            asc: false
+        }];
+
+        return tableParam;
+    }
+
+    let renderTable;
+    layui.use(['form', 'table', 'commonAdmin'], function () {
+        let tableId = 'currentTableId';
+        let $ = layui.jquery,
+            form = layui.form,
+            table = layui.table,
+            commonAdmin = layui.commonAdmin;
+
+        renderTable = commonAdmin.init(tableId, getTableParam(), [[ //表头
+            {field: 'id', title: '商品ID', width: 80},
+            {field: 'name', title: '商品名称（繁体）', width: 200},
+            {field: 'enName', title: '商品名称（英文）', width: 200},
+            {
+                field: 'picUrl', width: 200, title: '商品图/视频（繁体）', templet: function (d) {
+                    let pic = d.picUrl;
+                    if (pic === null || pic === '') {
+                        return '';
+                    }
+                    if (isPic(pic))
+                        return '<div><img src="' + pic + '"></div>';
+                    else
+                        return '<div><a href="' + pic + '" style="color: #00b7ee">[ 视频 ]</a></div>'
+                }
+            },
+            {
+                field: 'enPicUrl', width: 200, title: '商品图/视频（英文）', templet: function (d) {
+                    let pic = d.enPicUrl;
+                    if (pic === null || pic === '') {
+                        return '';
+                    }
+                    if (isPic(pic))
+                        return '<div><img src="' + pic + '"></div>';
+                    else
+                        return '<div><a href="' + pic + '" style="color: #00b7ee">[ 视频 ]</a></div>'
+                }
+            },
+            {field: 'power', title: '排序权重', width: 100},
+            {field: 'cryptoPrice', title: '价格（U）', width: 100},
+            {field: 'legalPrice', title: '价格（美元）', width: 120},
+            {field: 'popcornValue', title: '价格（爆米花）', width: 150},
+            {field: 'klay', title: '价格（klay）', width: 150},
+            {
+                field: 'type', title: '商品类型', width: 120, templet(obj) {
+                    if (obj.type == 1) {
+                        return '购买商品'
+                    } else if (obj.type == 2) {
+                        return '兑换商品'
+                    }
+                }
+            },
+            {
+                field: 'status', title: '当前状态', width: 100, templet(d) {
+                    if (d.status == 0) {
+                        return '已下架'
+                    } else if (d.status == 1) {
+                        return '销售中'
+                    } else if (d.status == 100) {
+                        return '已删除'
+                    }
+                }
+            },
+            {field: 'onceCountLimit', title: '单次购买上限', width: 120},
+            {field: 'storage', title: '库存', width: 80},
+            {field: 'soldCount', title: '已售数量', width: 100},
+            {field: 'onLineTime', title: '上架时间', width: 180},
+            {field: 'downLineTime', title: '下架时间', width: 180},
+            {title: '操作', width: 200, toolbar: '#currentTableBar', align: "center"}
+        ]], {
+            request: {
+                pageName: 'current',
+                limitName: 'pageSize'
+            },
+            parseData: function (res) {
+                return {
+                    "code": res.code, //解析接口状态
+                    "msg": res.message, //解析提示文本
+                    "count": res.data === null ? null : res.data.unit.total, //解析数据长度
+                    "data": res.data === null ? null : res.data.unit.records //解析数据列表
+                }
+            },
+            height: 'full-170',
+            toolbar: '#toolbar',
+            defaultToolbar: ['filter', 'exports', 'print', {
+                title: '提示',
+                layEvent: 'LAYTABLE_TIPS',
+                icon: 'layui-icon-tips'
+            }]
+        }, '/admin/page/commodity/list');
+
+        // 监听搜索操作
+        form.on('submit(data-search-btn)', function (data) {
+            commonAdmin.reload(tableId, getTableParam(data));
+            return false;
+        });
+
+        /**
+         * toolbar监听事件
+         */
+        table.on('toolbar(currentTableFilter)', function (obj) {
+            if (obj.event === 'add') {  // 监听添加操作
+                let index = layer.open({
+                    title: '新增',
+                    type: 2,
+                    shade: 0.2,
+                    maxmin: true,
+                    area: ['80%', '100%'],
+                    content: 'commodity_upset.html',
+                    end: function () {
+                        commonAdmin.refresh(tableId, getTableParam());
+                    }
+                });
+            }
+        });
+
+        //上下架、编辑、删除
+        table.on('tool(currentTableFilter)', function (obj) {
+            if (obj.event === 'agree') {
+                layer.confirm('确定要上架吗？', {icon: 3, title: '提示'}, function (index) {
+                    updateSta({"id": obj.data.id, "status": 1}, function () {
+                        commonAdmin.refresh(tableId, getTableParam());
+                    });
+                    layer.close(index);
+                });
+            } else if (obj.event === 'refuse') {
+                layer.confirm('确定要下架吗？', {icon: 3, title: '提示'}, function (index) {
+                    updateSta({"id": obj.data.id, "status": 0}, function () {
+                        commonAdmin.refresh(tableId, getTableParam());
+                    });
+                    layer.close(index);
+                });
+            } else if (obj.event === 'edit') {  // 监听编辑操作
+                let index = layer.open({
+                    title: '编辑',
+                    type: 2,
+                    shade: 0.2,
+                    maxmin: true,
+                    area: ['80%', '100%'],
+                    content: 'commodity_upset.html?' + convertObjToUrlParam(obj.data),
+                    end: function () {
+                        commonAdmin.refresh(tableId, getTableParam());
+                    }
+                });
+                $(window).on("resize", function () {
+                    layer.full(index);
+                });
+                return false;
+            } else if (obj.event === 'delete') {  // 监听查看操作
+                layer.confirm('确定要删除吗？', {icon: 3, title: '提示'}, function (index) {
+                    deleteGoods({"id": obj.data.id}, function () {
+                        commonAdmin.refresh(tableId, getTableParam());
+                    });
+                    layer.close(index);
+                });
+            }
+        });
+
+    })
+    ;
+</script>
+
+</body>
+</html>

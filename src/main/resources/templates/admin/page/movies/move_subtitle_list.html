@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/html">
+<head>
+    <meta charset="utf-8">
+    <title>视频字幕管理</title>
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <link rel="stylesheet" href="../../lib/layui-v2.5.5/css/layui.css" media="all">
+    <link rel="stylesheet" href="../../css/public.css" media="all">
+</head>
+<body>
+<div class="layuimini-container">
+    <div class="layuimini-main">
+        <form lay-filter="upsertForm" class="layui-form layui-form-pane" method="">
+            <h5 class="layui-form-item">基本信息</h5>
+            <div class="layui-form-item">
+                <label class="layui-form-label">视频ID：</label>
+                <div class="layui-input-block">
+                    <input type="text" disabled name="videoId" placeholder="" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+            <div class="layui-form-item">
+                <label class="layui-form-label">视频名称：</label>
+                <div class="layui-input-block">
+                    <input type="text" disabled name="videoName" autocomplete="off" class="layui-input">
+                </div>
+            </div>
+
+            <h5 class="layui-form-item">版本管理</h5>
+            <table class="layui-hide" id="currentTableId" lay-filter="currentTableFilter"></table>
+
+            <div>
+                <div class="layui-form-item">
+                    <button class="layui-btn layui-btn-normal layui-btn-sm" type="button" lay-submit=""
+                            lay-filter="saveSutitle">保存
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<!--字幕上传-->
+<div style="display: none" id="uploadSubtitle">
+    <form lay-filter="uploadSubtitleForm" class="layui-form" method="" id="uploadSubtitleForm">
+        <h3 class="layui-form-item"><label class="layui-form-label">字幕管理</label></h3>
+        <div class="layui-form-item">
+            <label class="layui-form-label"><span style="color: red">*</span>字幕语言：</label>
+            <div class="layui-input-block" style="width: 50%">
+                <select name="language" lay-search="">
+                    <option value="中文（简体）">中文（简体）</option>
+                    <option value="中文（繁體）">中文（繁體）</option>
+                    <option value="English">English（英语）</option>
+                    <option value="ไทย">ไทย（泰语）</option>
+                    <option value="हिन्दी">हिन्दी（印地语）</option>
+                    <option value="한국인">한국인（韩语）</option>
+                </select>
+            </div>
+            <div class="layui-input-inline" style="margin-left: 25px;width: 80%;">
+                上传/更新文件：<br><br>
+                <diV id="curFile">当前文件：</diV>
+                <input type="hidden" name="fileName">
+                <input type="hidden" name="filePath">
+                <input type="hidden" name="status">
+            </div>
+        </div>
+        <div class="layui-form-item">
+            <div class="layui-input-block" style="width: 50%;text-align: center;margin-top: 30px;">
+                <button type="button" class="layui-btn" id="vodSubtitleBtn">
+                    <i class="layui-icon">&#xe67c;</i>点击上传
+                </button>
+                <div class="layui-block">
+                    支持格式srt、smi、ssa、lrc，最大XM
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<script type="text/html" id="toolbar">
+    <div class="layui-btn-container">
+        <button class="layui-btn layui-btn-normal layui-btn-sm" type="button" lay-event="add">新增</button>
+    </div>
+</script>
+<script type="text/html" id="currentTableBar">
+    <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="edit">编辑</a>
+    <a class="layui-btn layui-btn-xs layui-btn-success" lay-event="look">查看</a>
+    <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="delete">删除</a>
+    {{#  if(d.status == 0 || d.status==null){ }}
+    <a class="layui-btn layui-btn-primary layui-btn-xs" lay-event="agree">上线</a>
+    {{#  } }}
+    {{#  if(d.status ==1){ }}
+    <a class="layui-btn layui-btn-xs  layui-btn-normal" lay-event="refuse">下线</a>
+    {{#  } }}
+</script>
+<script src="../../lib/layui-v2.5.5/layui.js" charset="utf-8"></script>
+<script src="../../js/lay-config.js" charset="utf-8"></script>
+<script src="../../lib/util/util.js" charset="utf-8"></script>
+<script src="../../lib/jquery-3.4.1/jquery-3.4.1.min.js" charset="utf-8"></script>
+<script src="../../lib/api/api.js" charset="utf-8"></script>
+<script>
+    //视频信息
+    let param = convertUrlToParam(window.location.search);
+    //字幕
+    let subtitle = param.subtitle;
+    let subtiltes = [];
+    if (subtitle) {
+        subtiltes = JSON.parse(subtitle);
+    }
+    layui.use(['form', 'table', 'upload'], function () {
+        let $ = layui.jquery, table = layui.table, form = layui.form, upload = layui.upload;
+        form.val('upsertForm', param);
+        let tableId = 'currentTableId';
+        table.render({
+            elem: '#' + tableId,
+            data: subtiltes,
+            cols: [[
+                {type: 'numbers', title: 'ID', width: 50},
+                {
+                    field: 'language', title: '字幕语言', width: 200, templet: function (d) {
+                        return showLang(d.language);
+                    }
+                },
+                {field: 'fileName', title: '字幕文件', width: 300},
+                {title: '操作', width: 250, toolbar: '#currentTableBar', align: "center"}
+            ]],
+            page: false,
+            loading: true,
+            toolbar: '#toolbar',
+            skin: 'line',
+            height: '330px'
+        });
+
+        //防止上传组件初始化多次
+        let files, renderObj;
+        let upload_obj = {
+            elem: '#vodSubtitleBtn', //绑定元素
+            accept: 'file',
+            exts: 'srt|smi|ssa|lrc|vtt',
+            multiple: false,
+            url: '/admin/v2/file/subtitle_upd', //上传接口
+            before: function (obj) { //obj参数包含的信息，跟 choose回调完全一致，可参见上文。
+                layer.load(); //上传loading
+            },
+            choose: function (obj) {
+                //获取文件名
+                files = obj.pushFile();
+                obj.preview(function (index, file, result) {
+                    $('#curFile').show();
+                    $('#curFile').text("当前文件：" + file.name);
+                    $('input[name="fileName"]').val(file.name);
+                });
+            },
+            done: function (res, i, upload) {
+                //清除队列文件
+                delete files[i];
+                layer.closeAll('loading');
+                if (res.code == 0 && null != res.data) {
+                    $('input[name="filePath"]').val(res.data[0]);
+                }
+            }
+            , error: function () {
+                //请求异常回调
+                layer.closeAll('loading'); //关闭loading
+                layer.alert("上传失败");
+            }
+        }
+        /**
+         * toolbar监听事件
+         */
+        table.on('toolbar(currentTableFilter)', function (obj) {
+            if (obj.event === 'add') {  // 监听添加操作
+                let index = layer.open({
+                    title: '新增',
+                    type: 1,
+                    shade: 0.2,
+                    maxmin: true,
+                    area: ['500px', '350px'],
+                    btn: ['保存', '取消'],
+                    btnAlign: 'c',
+                    content: $('#uploadSubtitle'),
+                    success: function () {
+                        //加载上传组件
+                        if (renderObj) {
+                            renderObj.reload(upload_obj);
+                        } else {
+                            renderObj = upload.render(upload_obj);
+                        }
+                        $('#vodSubtitleBtn').attr('disabled', false);
+                        $('select[name="language"]').attr('disabled', false);
+                        $('#curFile').hide();
+                        //清空表单
+                        $("#uploadSubtitleForm")[0].reset();
+                        form.render();
+                    }
+                    , yes: function () {
+                        //校验语言版本是否添加过
+                        let langVal = $('select[name="language"]').val();
+                        if (langVal == '' || null == langVal) {
+                            layer.alert('请选择字幕语言', {title: '提示', shadeClose: true});
+                            return false;
+                        }
+                        for (let i = 0; i < subtiltes.length; i++) {
+                            if (subtiltes[i].language == langVal) {
+                                layer.alert('语言版本已存在，无法新增', {title: '提示', shadeClose: true});
+                                return false;
+                            }
+                        }
+                        //刷新表格数据
+                        let formObj = {
+                            "language": langVal,
+                            "videoId": param.videoId,
+                            "fileName": $('input[name="fileName"]').val(),
+                            "filePath": $('input[name="filePath"]').val(),
+                            "status": 0
+                        };
+                        subtiltes.push(formObj);
+                        table.reload(tableId, {data: subtiltes});
+                        layer.close(index);
+                    }, btn2: function () {
+                        layer.close(index);
+                    }
+                });
+            }
+        });
+
+        //查看、编辑、上线
+        table.on('tool(currentTableFilter)', function (obj) {
+            if (obj.event === 'edit') {  // 监听编辑操作
+                let index = layer.open({
+                    title: '编辑',
+                    type: 1,
+                    shade: 0.2,
+                    maxmin: true,
+                    area: ['500px', '350px'],
+                    btn: ['保存', '取消'],
+                    btnAlign: 'c',
+                    content: $('#uploadSubtitle'),
+                    success: function () {
+                        //加载上传组件
+                        if (renderObj) {
+                            renderObj.reload(upload_obj);
+                        } else {
+                            renderObj = upload.render(upload_obj);
+                        }
+                        $('select[name="language"]').attr('disabled', true);
+                        $('#vodSubtitleBtn').attr('disabled', false);
+                        //清空表单
+                        $("#uploadSubtitleForm")[0].reset();
+                        form.render();
+                        //加载数据
+                        form.val('uploadSubtitleForm', obj.data);
+                        form.render();
+                        if (obj.data.fileName) {
+                            $('#curFile').show();
+                            $('#curFile').text("当前文件：" + obj.data.fileName);
+                        } else {
+                            $('#curFile').hide();
+                        }
+                    }
+                    , yes: function () {
+                        //刷新表格数据
+                        replaceObj({
+                            'language': obj.data.language,
+                            'fileName': $('input[name="fileName"]').val(),
+                            'filePath': $('input[name="filePath"]').val(),
+                            'status': $('input[name="status"]').val()
+                        });
+                        table.reload(tableId, {data: subtiltes});
+                        layer.close(index);
+                    }, btn2: function () {
+                        layer.close(index);
+                    }
+                });
+                return false;
+            } else if (obj.event === 'look') {  // 监听查看操作
+                let index = layer.open({
+                    title: '查看',
+                    type: 1,
+                    shade: 0.2,
+                    maxmin: true,
+                    area: ['500px', '350px'],
+                    btnAlign: 'c',
+                    content: $('#uploadSubtitle'),
+                    success: function () {
+                        $('select[name="language"]').attr('disabled', true);
+                        $('#vodSubtitleBtn').attr('disabled', true);
+                        form.val('uploadSubtitleForm', obj.data);
+                        form.render();
+                        $('#curFile').text("当前文件：" + obj.data.fileName);
+                    }
+                });
+                $(window).on("resize", function () {
+                    layer.full(index);
+                });
+                return false;
+            } else if (obj.event === 'agree') {
+                layer.confirm('确定要上线吗？', {icon: 3, title: '提示'}, function (index) {
+                    obj.data.status = 1;
+                    replaceObj(obj.data);
+                    updVodSubtitle({"subtitle": JSON.stringify(subtiltes), "videoId": param.videoId}, function () {
+                        table.reload(tableId, {data: subtiltes});
+                    });
+                    layer.close(index);
+                    return false;
+                });
+            } else if (obj.event === 'refuse') {
+                layer.confirm('确定要下线吗？', {icon: 3, title: '提示'}, function (index) {
+                    //校验相关视频是否在线
+                    getOneVideoLang({'videoId': param.videoId, 'lang': 'TC'}, function (resp) {
+                        let j = 0;
+                        for (let i = 0; i < subtiltes.length; i++) {
+                            if (subtiltes[i].status == 1) {
+                                j++;
+                            }
+                        }
+                        if (null != resp && resp['status'] == 1 && j <= 1) {
+                            layer.alert('视频未下线，无法下线字幕', {title: '提示', shadeClose: true});
+                            return false;
+                        }
+                        obj.data.status = 0;
+                        replaceObj(obj.data);
+                        updVodSubtitle({"subtitle": JSON.stringify(subtiltes), "videoId": param.videoId}, function () {
+                            table.reload(tableId, {data: subtiltes});
+                        });
+                        layer.close(index);
+                        return false;
+                    });
+                });
+            } else if (obj.event === 'delete') {
+                if (obj.data.status == 1) {
+                    layer.alert('字幕未下线，无法删除', {title: '提示', shadeClose: true});
+                    return false;
+                }
+                layer.confirm('确定删除吗？', {icon: 3, title: '提示'}, function (index) {
+                    //移除
+                    for (let i = 0; i < subtiltes.length; i++) {
+                        if (subtiltes[i].language == obj.data.language) {
+                            subtiltes.splice(i, 1);
+                            break;
+                        }
+                    }
+                    updVodSubtitle({"subtitle": JSON.stringify(subtiltes), "videoId": param.videoId}, function () {
+                        table.reload(tableId, {data: subtiltes});
+                    });
+                    layer.close(index);
+                    return false;
+                });
+            }
+        });
+
+        //保存
+        form.on('submit(saveSutitle)', function (data) {
+            updVodSubtitle({"subtitle": JSON.stringify(subtiltes),"videoId":param.videoId}, function () {
+                let index = parent.layer.getFrameIndex(window.name);
+                parent.layer.close(index);
+            })
+            return false;
+        });
+
+        //更新记录信息
+        function replaceObj(obj) {
+            for (let i = 0; i < subtiltes.length; i++) {
+                if (obj.language == subtiltes[i].language) {
+                    subtiltes[i].fileName = obj.fileName;
+                    subtiltes[i].filePath = obj.filePath;
+                    subtiltes[i].status = obj.status;
+                    return false;
+                }
+            }
+        }
+    })
+
+    //返回对应的语言中文简称
+    function showLang(langCode) {
+        if (langCode == '中文（简体）') {
+            return '中文（简体）';
+        } else if (langCode == '中文（繁體）') {
+            return '中文（繁體）';
+        } else if (langCode == 'English') {
+            return 'English（英语）';
+        } else if (langCode == 'ไทย') {
+            return 'ไทย（泰语）';
+        } else if (langCode == 'हिन्दी') {
+            return 'हिन्दी（印地语）';
+        } else if (langCode == '한국인') {
+            return '한국인（韩语）';
+        }
+    }
+</script>
+
+</body>
+</html>

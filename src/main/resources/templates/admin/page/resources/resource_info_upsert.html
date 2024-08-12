@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/html">
+<head>
+    <meta charset="utf-8"/>
+    <title>layui</title>
+    <meta name="renderer" content="webkit"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
+    <link rel="stylesheet" href="../../lib/layui-v2.5.5/css/layui.css" media="all"/>
+    <link rel="stylesheet" href="../../lib/picmanager/picmanager.css" media="all"/>
+    <link rel="stylesheet" href="../../css/public.css" media="all"/>
+    <style>
+        .andArea {
+            padding-top: 50px;
+        }
+
+        .layui-row-flex {
+            display: flex;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body>
+<form lay-filter="upsertForm" class="layui-form layui-form-pane" method="post" id="upsertForm">
+    <div class="layuimini-container">
+
+        <div class="layuimini-main">
+            <div style="text-align: left; margin-top: 20px">
+                <div class="layui-form-item">
+                    <div style="text-align: left;">
+                        <span style="font-weight: bold">语言版本</span>
+                        <input id="TC" lay-filter="switchLang" name="language" value="TC" type="radio" checked><label
+                            for="TC" style="margin-left: -23px;">中文（繁体）</label>
+                        <input id="EN" lay-filter="switchLang" name="language" value="EN" type="radio"><label for="EN"
+                                                                                                              style="margin-left: -23px;">English</label>
+                        <input id="CHS" lay-filter="switchLang" name="language" value="CHS" type="radio"><label
+                            for="CHS" style="margin-left: -23px;">中文（简体）</label>
+                        <input id="KR" lay-filter="switchLang" name="language" value="KR" type="radio"><label for="KR"
+                                                                                                              style="margin-left: -23px;">韩语</label>
+
+                    </div>
+                </div>
+            </div>
+            <hr style="background-color: #0C0C0C"/>
+
+            <span style="font-weight: bold">基础信息</span>
+            <div style="margin-left: 24px;  margin-top: 10px;">
+                <div class="layui-form-item">
+                    <label class="layui-form-label"><span style="color: red">*</span>资源位名称</label>
+                    <div class="layui-input-block">
+                        <input type="text" name="name" placeholder="" autocomplete="off" lay-verify="required"
+                               class="layui-input">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label"><span style="color: red">*</span>主标题</label>
+                    <div class="layui-input-block">
+                        <input type="text" name="title" placeholder="" autocomplete="off" lay-verify="required"
+                               class="layui-input">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">副标题</label>
+                    <div class="layui-input-block">
+                        <input type="text" name="subHead" placeholder="" autocomplete="off" lay-verify=""
+                               class="layui-input">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">描述</label>
+                    <div class="layui-input-block">
+                        <textarea name="description" id="description" lay-verify="" placeholder=""
+                                  class="layui-textarea"></textarea>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label"><span style="color: red">*</span>跳转类型</label>
+                    <div class="layui-input-block">
+                        <select name="redirectType" lay-verify="required">
+                            <option value="">请选择</option>
+                            <option name="圈子" value="1">圈子</option>
+                            <option name="视频" value="2">视频</option>
+                            <option name="直播" value="3">直播</option>
+                            <option name="频道分类页" value="4">频道分类页</option>
+                            <option name="一级导航栏" value="5">一级导航栏</option>
+                            <option name="专题页" value="6">专题页</option>
+                            <option name="封面图" value="7">封面图</option>
+                            <option name="资源位" value="8">资源位</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="layui-form-item">
+                    <label class="layui-form-label">跳转地址</label>
+                    <div class="layui-input-block">
+                        <input type="text" name="redirectPath" placeholder="若跳转类型为“视频”，填写视频ID即可" autocomplete="off"
+                               lay-verify="" class="layui-input">
+                    </div>
+                </div>
+
+                <div class="layui-row layui-row-flex">
+                    <div class="layui-col-xs24 layui-form-item">
+                        <label class="layui-form-label">
+                            封面图
+                        </label>
+                        <div class="layui-input-inline" style="width: 158px;margin-left: 10px">
+                            <button type="button" class="layui-btn" id="pictureBtn">
+                                <i class="layui-icon">&#xe67c;</i>点击上传封面图
+                            </button>
+                            <div id="pictureDiv"></div>
+                        </div>
+                        <div class="layui-input-inline" style="width: 237px; margin-right: -71px;color: #b5aaaa;">横版，建议宽高比16:9（1280*720） 竖版，建议宽高比40:27（1280*864）</div>
+                    </div>
+                </div>
+            </div>
+
+            <span style="font-weight: bold">资源位内容管理</span><br>
+            <div style="margin-left: 24px;  margin-top: 10px;">
+                <table class="layui-hide" id="detailTableId" lay-filter="currentTableFilterr"></table>
+            </div>
+        </div>
+    </div>
+    <div style="text-align: left;margin-left: 24px">
+        <button class="layui-btn preservation" lay-submit="" type="button" lay-filter="saveBtn" style="margin-top: 10px">保存</button>
+    </div>
+</form>
+<script type="text/html" id="toolbarr">
+    <div class="layui-btn-container">
+        <button type="button" class="layui-btn layui-btn-normal layui-btn-xs" lay-event="addDetail">新增</button>
+    </div>
+</script>
+<script type="text/html" id="currentTableBarr">
+    <a class="layui-btn layui-btn-xs layui-btn-normal" lay-event="editDetail">编辑</a>
+    <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="delete">删除</a>
+    {{#  if(d.status == 0 || d.status==null){ }}
+    <a class="layui-btn layui-btn-primary layui-btn-xs" lay-event="agree">上线</a>
+    {{#  } }}
+    {{#  if(d.status ==1){ }}
+    <a class="layui-btn layui-btn-xs  layui-btn-normal" lay-event="refuse">下线</a>
+    {{#  } }}
+</script>
+
+<script src="../../lib/jquery-3.4.1/jquery-3.4.1.min.js" charset="utf-8"></script>
+<script src="../../lib/api/api.js" charset="utf-8"></script>
+<script src="../../lib/layui-v2.5.5/layui.js" charset="utf-8"></script>
+<!-- 引入js -->
+<script src="../../lib/picmanager/picmanager.js" charset="utf-8"></script>
+<script src="../../lib/util/util.js" charset="utf-8"></script>
+<script src="../../js/lay-config.js?v=1.0.4" charset="utf-8"></script>
+<!-- 注意：如果你直接复制所有代码到本地，上述js路径需要改成你本地的 -->
+<script type="text/javascript">
+    layui.use(['jquery', 'form', 'upload', 'layedit', 'table', 'commonAdmin'], function () {
+        let info_form = layui.form,
+            info_layer = layui.layer,
+            info_upload = layui.upload,
+            info_table = layui.table,
+            info_commonAdmin = layui.commonAdmin;
+
+        let pictureDiv = new Picmanager("pictureDiv", 1);
+        //页面传递参数
+        let param = convertUrlToParam(window.location.search);
+        let id = param.id;
+        let resourceId = param.resourceId;
+        let language = param.language;
+        let redirectType = param.redirectType;
+        let redirectPath = param.redirectPath;
+
+        //查询参数
+        function getTableParam(lang) {
+            let tableParam = {}
+            tableParam['clazz'] = "com.atta.entity.ResourceDetail"
+            tableParam['resourceId'] = (null != resourceId && resourceId != '') ? resourceId : -1;
+            tableParam['language'] = lang;
+            tableParam['orders'] = [{
+                column: 'create_time',
+                asc: false
+            }];
+            return tableParam;
+        }
+
+        //加载数据表格
+        let info_tableId = 'detailTableId';
+        info_commonAdmin.init(info_tableId, getTableParam($("input[name='language']:checked").val()), [[ //表头
+            {field: 'id', title: 'ID', width: 80},
+            {field: 'title', title: '主标题', width: 200,},
+            {field: 'redirectType', title: '跳转类型', width: 100, templet: function (d) {
+                    if (d.redirectType==1){
+                        return "圈子";
+                    }
+                    if (d.redirectType==2){
+                        return "视频";
+                    }
+                    if (d.redirectType==3){
+                        return "直播";
+                    }
+                    if (d.redirectType==4){
+                        return "频道分类页";
+                    }
+                    if (d.redirectType==5){
+                        return "一级导航栏";
+                    }
+                    if (d.redirectType==6){
+                        return "专题页";
+                    }
+                    if (d.redirectType==7){
+                        return "封面图";
+                    }
+                    if (d.redirectType==8){
+                        return "资源位";
+                    }
+                }
+            },
+            {field: 'power', title: '排序权重', width: 100},
+            {field: 'createUser', title: '创建人', width: 100},
+            {field: 'createTime', title: '创建时间', width: 180},
+            {field: 'updateUser', title: '最后更新人', width: 150},
+            {field: 'updateTime', title: '最后更新时间', width: 150},
+            {title: '操作', width: 200, toolbar: '#currentTableBarr', align: "center"}
+        ]], {
+            request: {
+                pageName: 'current',
+                limitName: 'pageSize'
+            },
+            parseData: function (res) {
+                return {
+                    "code": res.code, //解析接口状态
+                    "msg": res.message, //解析提示文本
+                    "count": res.data === null ? null : res.data.total, //解析数据长度
+                    "data": res.data === null ? null : res.data.records //解析数据列表
+                }
+            },
+            height: '300px',
+            toolbar: '#toolbarr',
+            defaultToolbar: ['filter', 'exports', 'print', {
+                title: '提示',
+                layEvent: 'LAYTABLE_TIPS',
+                icon: 'layui-icon-tips'
+            }]
+        }, '/admin/page/detail/list');
+
+        //新增
+        info_table.on('toolbar(currentTableFilterr)', function (obj) {
+            if (obj.event === 'addDetail') {  // 监听添加操作
+                if (id == '' || id == null) {
+                    layer.msg('请先保存资源位信息再添加资源位内容');
+                    return false;
+                }
+                let index = parent.layer.open({
+                    title: '新增资源位内容',
+                    type: 2,
+                    area: ['40%', '65%'],
+                    content: 'resource_info_detail_upsert.html?resourceId=' + resourceId + "&language=" + language,
+                    end: function () {
+                        let resourceDetailData = localStorage.getItem("resourceDetailData");
+                        if (null != resourceDetailData) {
+                            let curData = JSON.parse(resourceDetailData);
+                            //处理页面临时数据
+                        }
+                        info_commonAdmin.refresh(info_tableId, getTableParam($("input[name='language']:checked").val()));
+                    }
+                });
+                $(window).on("resize", function () {
+                    info_layer.full(index);
+                });
+                return false;
+            }
+        });
+
+        //上下线、删除、编辑
+        info_table.on('tool(currentTableFilterr)', function (obj) {
+            if (obj.event === 'agree') {
+                layer.confirm('确定要上线吗？', {icon: 3, title: '提示'}, function (index) {
+                    updateResourceDetailStatus({"id": obj.data.id, "status": 1}, function () {
+                        info_commonAdmin.refresh(info_tableId, getTableParam($("input[name='language']:checked").val()));
+                    });
+                    layer.close(index);
+                });
+            } else if (obj.event === 'refuse') {
+                layer.confirm('确定要下线吗？', {icon: 3, title: '提示'}, function (index) {
+                    updateResourceDetailStatus({"id": obj.data.id, "status": 0}, function () {
+                        info_commonAdmin.refresh(info_tableId, getTableParam($("input[name='language']:checked").val()));
+                    });
+                    layer.close(index);
+                });
+            } else if (obj.event === 'delete') {
+                info_layer.confirm('确定要删除吗？', {icon: 3, title: '提示'}, function (index) {
+                    delResourceDetail({"ids": [obj.data.id]}, function () {
+                        info_commonAdmin.refresh(info_tableId, getTableParam($("input[name='language']:checked").val()));
+                    });
+                    info_layer.close(index);
+                });
+            } else if (obj.event === 'editDetail') {  // 监听编辑操作
+                let index = info_layer.open({
+                    title: '编辑资源位内容',
+                    type: 2,
+                    shade: 0.2,
+                    maxmin: true,
+                    area: ['40%', '65%'],
+                    content: 'resource_info_detail_upsert.html?'  + convertObjToUrlParam(obj.data),
+                    end: function () {
+                        info_commonAdmin.refresh(info_tableId, getTableParam($("input[name='language']:checked").val()));
+                    }
+                });
+                $(window).on("resize", function () {
+                    info_layer.full(index);
+                });
+                return false;
+            }
+        });
+
+        //封面图
+        info_upload.render({
+            elem: '#pictureBtn', //绑定元素
+            accept: 'images',
+            multiple: false
+            , url: '/admin/v2/file/upload' //上传接口
+            , done: function (res) {
+                //上传完毕回调
+                pictureDiv.addFile(res.data)
+            }
+            , error: function () {
+                //请求异常回调
+            }
+        });
+
+        if (null != id && id != '') {
+            readOnlyControl(language);
+            getOneResourceInfo({'resourceId': resourceId, 'language': language}, function (data) {
+                if (null == data) return;
+                info_form.val('upsertForm', data);
+                //附件数据
+                pictureDiv.addFile(data['picUrl']);
+                //加载数据列表
+                info_commonAdmin.reload(info_tableId, getTableParam(language));
+            }, function () {
+                let index = parent.layer.getFrameIndex(window.name);
+                parent.layer.close(index);
+                parent.layer.confirm('当前记录不存在，无法更新！')
+            })
+        } else {
+            readOnlyControl('TC');
+            language = $("input[name='language']:checked").val();
+        }
+
+        //切换语言版本：刷新表单数据
+        info_form.on('radio(switchLang)', function (obj) {
+            readOnlyControl(obj.value);
+            if (obj.value && resourceId) {
+                getOneResourceInfo({'resourceId': resourceId, 'language': obj.value}, function (resp) {
+                    //清空表单数据
+                    $("#upsertForm")[0].reset();
+                    $(obj.elem).prop('checked', true)
+                    info_form.render();
+                    //清除图片
+                    $('#pictureDiv').html('');
+                    language = obj.value;
+                    if (null != resp) {
+                        id = resp['id'];
+                        info_form.val('upsertForm', resp);
+                        //附件数据
+                        pictureDiv.addFile(resp['picUrl']);
+                        //加载数据列表
+                        info_commonAdmin.reload(info_tableId, getTableParam(obj.value));
+                    } else {
+                        //id清空，新生成记录
+                        id = '';
+                        //加载数据列表
+                        info_commonAdmin.reload(info_tableId, getTableParam(obj.value));
+                        $('select[name="redirectType"]').val(redirectType);
+                        $('input[name="redirectPath"]').val(redirectPath);
+                        info_form.render();
+                    }
+                });
+            } else {
+                language = $("input[name='language']:checked").val();
+                $("#upsertForm")[0].reset();
+                $(obj.elem).prop('checked', true)
+                info_form.render();
+                $('#pictureDiv').html('');
+            }
+        });
+
+        /**
+         * 只读控制
+         * @param lang
+         */
+        function readOnlyControl(lang) {
+            $('input[name="language"]').each(function () {
+                if ($(this).val() == 'TC') {
+                    $(this).attr('disabled', false);
+                } else {
+                    //第一次新增：语言版本只读
+                    if ((null == id || id == '') && (null == resourceId || resourceId == '')) {
+                        $(this).attr('disabled', true);
+                    }
+                }
+            });
+            if (lang === 'TC') {
+                $('select[name="redirectType"]').removeAttr('disabled');
+                $('input[name="redirectPath"]').removeAttr('readonly');
+            } else {
+                $('select[name="redirectType"]').attr("disabled", "disabled");
+                $('input[name="redirectPath"]').attr('readonly', 'readonly');
+            }
+        }
+
+        //表单保存
+        info_form.on('submit(saveBtn)', function (data) {
+            let paramData = buildCommonUpsertParam(data);
+            if (null != id && id != '') {
+                paramData['id'] = id;
+                if (resourceId) {
+                    paramData['resourceId'] = resourceId;
+                }
+                upsetResourceInfo(paramData, function () {
+                    let index = parent.layer.getFrameIndex(window.name);
+                    parent.layer.close(index);
+                })
+            } else {
+                // 单击之后提交按钮不可选,防止重复提交
+                var DISABLED = 'layui-btn-disabled';
+                // 增加样式
+                $('.preservation').addClass(DISABLED);
+                // 增加属性
+                $('.preservation').attr('disabled', 'disabled');
+                if (resourceId) {
+                    paramData['resourceId'] = resourceId;
+                }
+                upsetResourceInfo(paramData, function () {
+                    let index = parent.layer.getFrameIndex(window.name);
+                    parent.layer.close(index);
+                })
+            }
+            return false;
+        })
+
+        //处理表单提交数据
+        function buildCommonUpsertParam(data) {
+            readOnlyControl('TC');
+            //附件值
+            let picturePaths = pictureDiv.collectPaths();
+            let formObj = serializeObject(data.form);
+            formObj['picUrl'] = picturePaths.join(',');
+            return formObj;
+        }
+    })
+
+</script>
+
+</body>
+</html>
