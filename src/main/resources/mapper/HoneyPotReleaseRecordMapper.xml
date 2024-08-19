@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.honeypot.mapper.HoneyPotReleaseRecordMapper">
+    <insert id="batchReleaseHoney">
+        <foreach collection="list" item="item" index="index" open="" close="" separator=";">
+            insert into honey_pot_release_record
+            (user_address, pool_id, honey, create_day)
+            values
+            (#{item.address}, #{poolId}, #{item.totalHoney},DATE_SUB(CURDATE(), INTERVAL 1 DAY)  )
+        </foreach>
+    </insert>
+
+    <select id="selectTotalReleased" resultType="java.math.BigDecimal">
+        select ifnull(sum(honey), 0) from honey_pot_release_record where pool_id = #{poolId}
+    </select>
+</mapper>

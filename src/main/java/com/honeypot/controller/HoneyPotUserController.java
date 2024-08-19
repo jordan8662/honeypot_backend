@@ -1,6 +1,7 @@
 package com.honeypot.controller;
 
 import com.honeypot.anno.JwtToken;
+import com.honeypot.anno.SubmitLimit;
 import com.honeypot.common.Result;
 import com.honeypot.entity.HoneyPotUser;
 import com.honeypot.service.IHoneyPotTransferService;
@@ -70,6 +71,7 @@ public class HoneyPotUserController {
     }
 
     @JwtToken
+    @SubmitLimit(seconds = 5, maxCount = 1)
     @PostMapping("stakeNft")
     public Result<String> stakeNft(HttpServletRequest request){
 
@@ -79,6 +81,7 @@ public class HoneyPotUserController {
     }
 
     @JwtToken
+    @SubmitLimit(seconds = 5, maxCount = 1)
     @PostMapping("unstakeNft")
     public Result<String> unstakeNft(HttpServletRequest request){
 
@@ -88,6 +91,7 @@ public class HoneyPotUserController {
     }
 
     @JwtToken
+    @SubmitLimit(seconds = 5, maxCount = 1)
     @PostMapping("transfer")
     public Result<String> transfer(HttpServletRequest request, @RequestBody HoneyPotTransferRequestVO vo){
 
