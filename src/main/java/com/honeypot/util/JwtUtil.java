@@ -46,7 +46,7 @@ public class JwtUtil {
     }
 
     /**
-     * 根据httpServletRequest获取userId
+     * 根据httpServletRequest获取userAddress
      *
      * @param httpServletRequest
      * @return
@@ -77,7 +77,7 @@ public class JwtUtil {
             verifier.verify(token);
             return true;
         } catch (JWTVerificationException exception) {
-            throw new CommonException(ExceptionCodeEnum.not_login);
+            throw new CommonException(ExceptionCodeEnum.NOT_LOGIN);
         }
     }
 

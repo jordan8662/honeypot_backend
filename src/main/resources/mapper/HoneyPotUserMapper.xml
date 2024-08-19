@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.honeypot.mapper.HoneyPotUserMapper">
+    <update id="batchUpdateBalance">
+        <foreach collection="list" item="item" index="index" open="" close="" separator=";">
+            update honey_pot_user
+            set balance = balance + #{item.balance}
+            where user_address = #{item.address}
+        </foreach>
+    </update>
+    <update id="updateBalance">
+        update honey_pot_user set balance = balance + #{quantity} where user_address = #{address}
+    </update>
 
     <select id="selectByAddress" resultType="com.honeypot.entity.HoneyPotUser">
         select * from honey_pot_user where user_address = #{address}

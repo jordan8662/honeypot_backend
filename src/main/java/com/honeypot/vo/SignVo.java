@@ -18,6 +18,10 @@ public class SignVo {
    */
   private String signature;
 
+  private String message;
+
+  private String domain;
+
 
   private String inviteCode;
 }

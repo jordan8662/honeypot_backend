@@ -3,6 +3,9 @@ package com.honeypot.entity;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import java.io.Serializable;
+import java.math.BigDecimal;
+import java.math.BigInteger;
+
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -25,11 +28,12 @@ public class HoneyPotMintLog implements Serializable {
 
     private String userAddress;
 
-    private Long tokenId;
+    private Integer tokenId;
 
     private String txHash;
 
-    private Long blockNumber;
+    private BigInteger blockNumber;
 
+    private BigDecimal honey;
 
 }

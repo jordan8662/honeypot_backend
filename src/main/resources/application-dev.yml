@@ -7,17 +7,16 @@ spring:
       url: jdbc:mysql://47.242.122.148:3306/bhousedao_prod?characterEncoding=UTF-8&useSSL=false&allowMultiQueries=true
       username: root
       password: House@20210808
-  thymeleaf:
-    cache: false
-    encoding: UTF-8
-    mode: HTML5
-shiro:
-  loginUrl: /admin/login.html
-  successUrl: /admin/index.html
-  sessionManager:
-    sessionIdUrlRewritingEnabled: false
 logging:
   level:
-    org:
-      apache:
-        shiro: DEBUG
+    mybatis: DEBUG
+contract:
+  owner: "0xdb0f26feeed152d16145dcfcee9bfa4e918434e2"
+  privateKey: "0xb340efb12f1789119d4247adc6daac2f0efa4212695f4e021d9519fe004c42fb"
+  honeypot: "0x1DdAbA63f0cd6bAa96aFb272CAD7Eb457a9c0248"
+  chainIdOnBase: 84532
+  purchaseOnBase: "0xA7240952f8B99E516FaD625DECfd7dA64992CFA8"
+  chainIdOnETH: 11155111
+  purchaseOnETH: "0x192bC2C301d7e111DEcC736Fb849c93683A7Ef53"
+  chainIdOnBNB: 97
+  purchaseOnBNB: "0x9b40b0F37f6698F954f6624A4B535131278F0eb4"

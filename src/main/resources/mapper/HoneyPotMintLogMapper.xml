@@ -2,4 +2,14 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.honeypot.mapper.HoneyPotMintLogMapper">
 
+    <select id="selectNewestBlock" resultType="com.honeypot.entity.HoneyPotMintLog">
+        select * from honey_pot_mint_log order by token_id desc limit 1
+    </select>
+    <select id="selectUnStakedTokenId" resultType="java.lang.Integer">
+        SELECT t1.token_id
+        FROM honey_pot_mint_log t1
+        LEFT JOIN honey_pot_stake_record t2 ON t1.token_id = t2.token_id AND t2.status = 1
+        WHERE t1.user_address = #{address}
+          AND t2.token_id IS NULL;
+    </select>
 </mapper>

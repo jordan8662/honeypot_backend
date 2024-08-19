@@ -1,11 +1,13 @@
 package com.honeypot.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -29,9 +31,14 @@ public class HoneyPotUser implements Serializable {
 
     private String inviteCode;
 
+    @TableField("parent_address")
     private String parentAddress;
+
+    @TableField("relation_fixed")
     private Integer relationFixed;
     private LocalDateTime updateTime;
+    private String nonce;
+    private BigDecimal balance;
 
 
 }

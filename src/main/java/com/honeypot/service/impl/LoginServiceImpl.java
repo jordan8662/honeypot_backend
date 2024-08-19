@@ -1,7 +1,5 @@
 package com.honeypot.service.impl;
 
-import com.alibaba.fastjson.JSONObject;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.honeypot.common.execption.CommonException;
 import com.honeypot.common.execption.ExceptionCodeEnum;
 import com.honeypot.entity.HoneyPotUser;
@@ -16,8 +14,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.UUID;
 
 @Service
@@ -29,13 +25,16 @@ public class LoginServiceImpl implements ILoginService {
     @Override
     public String getNonce(String address) {
 
-
-        LocalDateTime localDateTime = LocalDateTime.now();
-        DateTimeFormatter formatter = DateTimeFormatter.ISO_DATE_TIME;
-        String formattedDateTime = localDateTime.format(formatter);
-        String uid = UUID.randomUUID().toString().replace("-", "");
-        return "https://honeypot.daobase.ai wants you to sign in with your account:\n" + address + "\n\nSign in with ethereum to DAOBase\n\nURI: https://honeypot.daobase.ai\nVersion: 1\nNonce: " + uid + "\nIssued At: " + formattedDateTime + "\n ";
-
+        String nonce = UUID.randomUUID().toString().replace("-", "");
+        HoneyPotUser honeyPotUser = honeyPotUserMapper.selectByAddress(address);
+        if(honeyPotUser == null){
+            honeyPotUser = new HoneyPotUser();
+            honeyPotUser.setUserAddress(address);
+            honeyPotUserMapper.insert(honeyPotUser);
+        }
+        honeyPotUser.setNonce(nonce);
+        honeyPotUserMapper.updateById(honeyPotUser);
+        return nonce;
     }
 
     @Override
@@ -43,21 +42,20 @@ public class LoginServiceImpl implements ILoginService {
 
         log.info("signVo:{}", signVo);
         //为了让链上mint nft的地址自动添加
-        boolean validate = CryptoUtils.validate(signVo.getSignature(), signVo.getNonce(), signVo.getAddress());
+        boolean validate = CryptoUtils.validate(signVo.getSignature(), signVo.getMessage(), signVo.getNonce(), signVo.getDomain());
         if (validate) {
-            String address = signVo.getAddress().toLowerCase();
-            HoneyPotUser user = this.honeyPotUserMapper.selectByAddress(address);
-            if (user == null) {
-                user = new HoneyPotUser();
-                user.setUserAddress(address);
-                this.honeyPotUserMapper.insert(user);
-                log.info("user save success user:{}", JSONObject.toJSONString(user));
+            HoneyPotUser user = this.honeyPotUserMapper.selectByAddress(signVo.getAddress());
+            if (!user.getNonce().equals(signVo.getNonce())) {
+                throw new CommonException(ExceptionCodeEnum.LOGIN_FAIL);
             }
             if(StringUtils.isNotBlank(signVo.getInviteCode()) && user.getRelationFixed()==0){
 
                 //更新邀请关系
                 HoneyPotUser parent = honeyPotUserMapper.selectByCode(signVo.getInviteCode());
-                if(parent != null){
+                if(parent != null
+                        && !signVo.getAddress().equalsIgnoreCase(parent.getUserAddress())
+                        && !signVo.getAddress().equalsIgnoreCase(parent.getParentAddress())){
+
                     user.setParentAddress(parent.getUserAddress());
                     this.honeyPotUserMapper.updateById(user);
                 }
@@ -70,7 +68,7 @@ public class LoginServiceImpl implements ILoginService {
             res.setInviteCode(user.getInviteCode());
             return res;
         } else {
-            throw new CommonException(ExceptionCodeEnum.login_fail);
+            throw new CommonException(ExceptionCodeEnum.LOGIN_FAIL);
         }
     }
 }

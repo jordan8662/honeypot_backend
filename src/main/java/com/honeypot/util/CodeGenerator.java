@@ -89,6 +89,8 @@ public class CodeGenerator {
      TemplateConfig templateConfig = new TemplateConfig();
      //控制 不生成 controller
      templateConfig.setController("");
+     templateConfig.setService("");
+     templateConfig.setServiceImpl("");
      templateConfig.setXml(null);
      mpg.setTemplate(templateConfig);
 

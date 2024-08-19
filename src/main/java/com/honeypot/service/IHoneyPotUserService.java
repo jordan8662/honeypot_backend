@@ -20,4 +20,10 @@ public interface IHoneyPotUserService extends IService<HoneyPotUser> {
     String parentAddress(String user, String parentAddress);
 
     HoneyPotUser info(String address);
+
+    void boundInviteCode(String address, String inviteCode);
+
+    void stakeNft(String address);
+
+    void unstakeNft(String address);
 }

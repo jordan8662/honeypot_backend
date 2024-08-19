@@ -1,8 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.honeypot.mapper.HoneyPotPurchaseLogMapper">
+    <update id="updateLatestBlock">
+        update honey_pot_logs_latest_block set block_number = #{currentBlock} where
+        chain = #{chain}
+    </update>
 
     <select id="selectTotalQuantity" resultType="java.lang.Integer">
         select ifnull(sum(quantity),0) from honey_pot_purchase_log
+    </select>
+    <select id="selectLatestBlock" resultType="java.math.BigInteger">
+        select block_number from honey_pot_logs_latest_block where
+        chain = #{chain}
+    </select>
+    <select id="logsIsExist" resultType="java.lang.Boolean">
+        select count(1) from honey_pot_purchase_log where
+            chain = #{chain} and block_number = #{blockNumber} and log_index = #{logIndex}
     </select>
 </mapper>

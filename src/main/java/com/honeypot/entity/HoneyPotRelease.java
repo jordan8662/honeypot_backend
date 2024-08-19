@@ -3,6 +3,8 @@ package com.honeypot.entity;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import java.io.Serializable;
+import java.math.BigDecimal;
+
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -27,9 +29,10 @@ public class HoneyPotRelease implements Serializable {
 
     private Integer max;
 
-    private Double totalQuantity;
+    private BigDecimal quantityPerNft;
 
-    private Double quantityPerDay;
+    private Integer releaseDays;
+    private Boolean isOpen;
 
 
 }

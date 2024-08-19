@@ -6,9 +6,12 @@ import lombok.Getter;
 @Getter
 public enum ExceptionCodeEnum {
 
-    invite_code_is_invalid("n0001", "invite code not exist"),
-    login_fail("n0002", "Wallet login verification failed"),
-    not_login("n0003", "login timeout,please login again");
+    INVITE_CODE_IS_INVALID("n0001", "invite code not exist"),
+    LOGIN_FAIL("n0002", "Wallet login verification failed"),
+    NOT_LOGIN("n0003", "login timeout,please login again"),
+    STAKE_NFT_NO_TOKEN_ID("n0004", "Stake NFT is empty"),
+    STAKE_NFT_NO_POOL_ID("n0005", "Stake NFT pool is empty"),
+    OPERATION_TOO_FREQUENTLY("n0006", "Operation too frequently");
 
     private String code;
 

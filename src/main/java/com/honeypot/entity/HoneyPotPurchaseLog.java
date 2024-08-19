@@ -3,6 +3,8 @@ package com.honeypot.entity;
 import java.math.BigDecimal;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
+
+import java.math.BigInteger;
 import java.time.LocalDateTime;
 import java.io.Serializable;
 import lombok.Data;
@@ -41,9 +43,11 @@ public class HoneyPotPurchaseLog implements Serializable {
 
     private BigDecimal referrerReward;
 
-    private Long blockNumber;
+    private BigInteger blockNumber;
 
-    private LocalDateTime blockTimestamp;
+    private BigInteger blockTimestamp;
+
+    private BigInteger logIndex;
 
 
 }
