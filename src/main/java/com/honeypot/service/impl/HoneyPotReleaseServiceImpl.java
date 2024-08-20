@@ -84,8 +84,8 @@ public class HoneyPotReleaseServiceImpl extends ServiceImpl<HoneyPotReleaseMappe
             }
         }
         userHoneyInfo.setBalance(user.getBalance());
-        //TODO 后续改成初试锁仓-总解锁
-        userHoneyInfo.setLockedHoney(totalQuantity.subtract(user.getBalance()));
+        BigDecimal released = honeyPotReleaseRecordMapper.selectTotalReleasedByUser(address);
+        userHoneyInfo.setLockedHoney(totalQuantity.subtract(released));
         userHoneyInfo.setNfts(nftList.size());
         return userHoneyInfo;
     }

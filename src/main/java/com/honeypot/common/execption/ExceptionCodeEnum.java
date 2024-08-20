@@ -11,7 +11,9 @@ public enum ExceptionCodeEnum {
     NOT_LOGIN("n0003", "login timeout,please login again"),
     STAKE_NFT_NO_TOKEN_ID("n0004", "Stake NFT is empty"),
     STAKE_NFT_NO_POOL_ID("n0005", "Stake NFT pool is empty"),
-    OPERATION_TOO_FREQUENTLY("n0006", "Operation too frequently");
+    OPERATION_TOO_FREQUENTLY("n0006", "Operation too frequently"),
+    PARAMETER_IS_INVALID("n0007", "Parameter is invalid"),
+    INSUFFICIENT_FUNDS("n0008", "Insufficient funds"),;
 
     private String code;
 

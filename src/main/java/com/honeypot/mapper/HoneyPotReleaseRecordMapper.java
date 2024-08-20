@@ -22,4 +22,6 @@ public interface HoneyPotReleaseRecordMapper extends BaseMapper<HoneyPotReleaseR
 
     void batchReleaseHoney(@Param("poolId") Integer poolId,
                            @Param("list") List<UserStakeCountDTO> userList);
+
+    BigDecimal selectTotalReleasedByUser(String address);
 }

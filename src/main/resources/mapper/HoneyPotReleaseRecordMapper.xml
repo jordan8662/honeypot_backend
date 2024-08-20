@@ -13,4 +13,7 @@
     <select id="selectTotalReleased" resultType="java.math.BigDecimal">
         select ifnull(sum(honey), 0) from honey_pot_release_record where pool_id = #{poolId}
     </select>
+    <select id="selectTotalReleasedByUser" resultType="java.math.BigDecimal">
+        select ifnull(sum(honey), 0) from honey_pot_release_record where user_address = #{address}
+    </select>
 </mapper>
