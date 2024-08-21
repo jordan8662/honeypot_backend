@@ -46,6 +46,7 @@ public class HoneyPotUserServiceImpl extends ServiceImpl<HoneyPotUserMapper, Hon
 
         QueryWrapper<HoneyPotPurchaseLog> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("referrer", address);
+        queryWrapper.orderByDesc("block_timestamp");
         List<HoneyPotPurchaseLog> list = honeyPotPurchaseLogMapper.selectList(queryWrapper);
         //按地址去重
         Set<String> invitees = new HashSet<>();
