@@ -4,7 +4,7 @@ spring:
   datasource:
       type: com.alibaba.druid.pool.DruidDataSource
       driver-class-name: com.mysql.cj.jdbc.Driver
-      url: jdbc:mysql://47.242.122.148:3306/bhousedao_prod?characterEncoding=UTF-8&useSSL=false&allowMultiQueries=true
+      url: jdbc:mysql://47.242.122.148:3306/honey_pot?characterEncoding=UTF-8&useSSL=false&allowMultiQueries=true
       username: root
       password: House@20210808
 logging:
