@@ -6,6 +6,6 @@ RUN apk add --update font-adobe-100dpi ttf-dejavu fontconfig
 ENV LANG=C.UTF-8
 ENV TZ="UTC"
 
-COPY target/beep_main*.jar application.jar
+COPY target/*.jar application.jar
 ENTRYPOINT java -jar -Dspring.profiles.active=prod application.jar
 EXPOSE 8080

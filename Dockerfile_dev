@@ -1,0 +1,11 @@
+FROM fabric8/java-alpine-openjdk8-jdk
+WORKDIR /home/admin/
+
+RUN apk add --update font-adobe-100dpi ttf-dejavu fontconfig
+
+ENV LANG=C.UTF-8
+ENV TZ="UTC"
+
+COPY target/*.jar application.jar
+ENTRYPOINT java -jar -Dspring.profiles.active=dev application.jar
+EXPOSE 8080
