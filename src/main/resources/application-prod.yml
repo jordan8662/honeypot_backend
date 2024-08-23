@@ -1,5 +1,5 @@
 server:
-  port: 8052
+  port: 8080
 
 spring:
   ########-spring datasource-########ZLH@gmzx1%!
@@ -13,6 +13,6 @@ spring:
 #        url: jdbc:mysql://47.242.122.148:3306/bhousedao_prod?characterEncoding=UTF-8&useSSL=false&allowMultiQueries=true
 #        username: root
 #        password: House@20210808
-        url: jdbc:mysql://database-2.chp3rojpib7v.ap-east-1.rds.amazonaws.com:3306/bhousedao_prod?characterEncoding=UTF-8&useSSL=false&allowMultiQueries=true
-        username: admin
-        password: cGaeFsDKwWZVQWr
+        url: jdbc:mysql://pc-j6cvu07540iv7xcvc.rwlb.rds.aliyuncs.com:3306/honey_pot?characterEncoding=UTF-8&useSSL=false&allowMultiQueries=true
+        username: db_temp
+        password: Daobase2024
