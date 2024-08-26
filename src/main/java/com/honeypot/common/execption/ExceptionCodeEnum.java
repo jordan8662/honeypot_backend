@@ -13,7 +13,8 @@ public enum ExceptionCodeEnum {
     STAKE_NFT_NO_POOL_ID("n0005", "Stake NFT pool is empty"),
     OPERATION_TOO_FREQUENTLY("n0006", "Operation too frequently"),
     PARAMETER_IS_INVALID("n0007", "Parameter is invalid"),
-    INSUFFICIENT_FUNDS("n0008", "Insufficient funds"),;
+    INSUFFICIENT_FUNDS("n0008", "Insufficient funds"),
+    INVALID_ADDRESS("n0009", "Invalid address");
 
     private String code;
 

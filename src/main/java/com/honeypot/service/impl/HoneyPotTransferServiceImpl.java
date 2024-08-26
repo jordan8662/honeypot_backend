@@ -32,7 +32,8 @@ public class HoneyPotTransferServiceImpl extends ServiceImpl<HoneyPotTransferMap
     @Transactional(rollbackFor = Exception.class)
     public void transfer(String from, String to, BigDecimal quantity) {
 
-        if(quantity.compareTo(BigDecimal.ZERO) <= 0 || from.equalsIgnoreCase(to) || !WalletUtils.isValidAddress(to)) {
+        //最低转账为1
+        if(quantity.compareTo(BigDecimal.ONE) < 0 || from.equalsIgnoreCase(to) || !WalletUtils.isValidAddress(to)) {
             throw new CommonException(ExceptionCodeEnum.PARAMETER_IS_INVALID);
         }
         //查询from 余额

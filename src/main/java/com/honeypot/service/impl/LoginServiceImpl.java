@@ -13,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.web3j.crypto.WalletUtils;
 
 import java.util.UUID;
 
@@ -25,6 +26,10 @@ public class LoginServiceImpl implements ILoginService {
     @Override
     public String getNonce(String address) {
 
+        boolean validAddress = WalletUtils.isValidAddress(address);
+        if (!validAddress) {
+            throw new CommonException(ExceptionCodeEnum.INVALID_ADDRESS);
+        }
         String nonce = UUID.randomUUID().toString().replace("-", "");
         HoneyPotUser honeyPotUser = honeyPotUserMapper.selectByAddress(address);
         if(honeyPotUser == null){
