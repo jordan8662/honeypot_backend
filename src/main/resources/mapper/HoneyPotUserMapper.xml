@@ -4,7 +4,7 @@
     <update id="batchUpdateBalance">
         <foreach collection="list" item="item" index="index" open="" close="" separator=";">
             update honey_pot_user
-            set balance = balance + #{item.balance}
+            set balance = balance + #{item.totalHoney}
             where user_address = #{item.address}
         </foreach>
     </update>
