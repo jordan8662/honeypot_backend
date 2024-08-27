@@ -41,6 +41,12 @@ public class HoneyPotTransferServiceImpl extends ServiceImpl<HoneyPotTransferMap
         if(user.getBalance().compareTo(quantity) < 0) {
             throw new CommonException(ExceptionCodeEnum.INSUFFICIENT_FUNDS);
         }
+        HoneyPotUser toUser = honeyPotUserMapper.selectByAddress(to);
+        if(toUser == null) {
+            toUser = new HoneyPotUser();
+            toUser.setUserAddress(to);
+            honeyPotUserMapper.insert(toUser);
+        }
         HoneyPotTransfer transfer = new HoneyPotTransfer();
         transfer.setFromAddress(from);
         transfer.setToAddress(to);

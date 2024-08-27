@@ -29,8 +29,8 @@ public class HoneyReleaseJob {
     private HoneyPotUserMapper honeyPotUserMapper;
 
 
-//    @Scheduled(cron = "0 0 0 * * ?")
-    @Scheduled(fixedDelay = 3600 * 1000)
+    @Scheduled(cron = "0 0 0 * * ?")
+//    @Scheduled(fixedDelay = 3600 * 1000)
     public void  release() {
 
         log.info("Honey开始释放...");
