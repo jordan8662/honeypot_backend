@@ -20,7 +20,7 @@
         where user_address = #{address} and pool_id = #{poolId} and status = 1
     </select>
     <select id="selectStakeUserList" resultType="com.honeypot.dto.UserStakeCountDTO">
-        select user_address, count(1) as total_nft_count from honey_pot_stake_record
+        select user_address as address, count(1) as total_nft_count from honey_pot_stake_record
         where pool_id = #{poolId} and status = 1 group by user_address
     </select>
 </mapper>
