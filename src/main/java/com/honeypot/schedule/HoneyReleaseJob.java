@@ -84,7 +84,7 @@ public class HoneyReleaseJob {
             BigDecimal unlockedRate = yesterdayHoneyInPoolMap.get(poolId);
             List<UserStakeCountDTO> userList = yesterdayUserListMap.get(poolId);
             for (UserStakeCountDTO userStakeCountDTO : userList) {
-                userStakeCountDTO.setTotalHoney(new BigDecimal(userStakeCountDTO.getTotalNftCount()).add(unlockedRate));
+                userStakeCountDTO.setTotalHoney(new BigDecimal(userStakeCountDTO.getTotalNftCount()).multiply(unlockedRate));
             }
             //发放honey
             honeyPotReleaseRecordMapper.batchReleaseHoney(poolId,userList);
