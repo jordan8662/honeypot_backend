@@ -1,4 +1,4 @@
-package com.honeypot.scheduled;
+package com.honeypot.schedule;
 
 import com.honeypot.common.ChainEnum;
 import com.honeypot.entity.HoneyPotMintLog;

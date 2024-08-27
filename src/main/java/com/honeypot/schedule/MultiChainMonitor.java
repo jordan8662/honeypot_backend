@@ -1,4 +1,4 @@
-package com.honeypot.scheduled;
+package com.honeypot.schedule;
 
 import com.blockchain.tools.eth.codec.EthAbiCodecTool;
 import com.blockchain.tools.eth.contract.template.ERC721Contract;

@@ -1,33 +1,19 @@
-package com.honeypot.scheduled;
+package com.honeypot.schedule;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.honeypot.common.ChainEnum;
 import com.honeypot.dto.UserStakeCountDTO;
-import com.honeypot.entity.HoneyPotMintLog;
 import com.honeypot.entity.HoneyPotRelease;
 import com.honeypot.mapper.*;
-import com.honeypot.util.Web3jFactory;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-import org.web3j.abi.datatypes.Address;
-import org.web3j.protocol.Web3j;
-import org.web3j.protocol.core.DefaultBlockParameter;
-import org.web3j.protocol.core.DefaultBlockParameterName;
-import org.web3j.protocol.core.methods.request.EthFilter;
-import org.web3j.protocol.core.methods.response.EthLog;
-import org.web3j.protocol.core.methods.response.Log;
 
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.math.BigInteger;
 import java.math.RoundingMode;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Set;
 
 @Slf4j
 @Component
@@ -43,9 +29,9 @@ public class HoneyReleaseJob {
     private HoneyPotUserMapper honeyPotUserMapper;
 
 
-    @Scheduled(cron = "0 0 0 * * ?")
-//    @Scheduled(fixedDelay = 5 * 1000)
-    public void  release() throws IOException {
+//    @Scheduled(cron = "0 0 0 * * ?")
+    @Scheduled(fixedDelay = 3600 * 1000)
+    public void  release() {
 
         log.info("Honey开始释放...");
         //查询当天是否开启
