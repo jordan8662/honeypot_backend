@@ -124,6 +124,7 @@ public class HoneyPotReleaseServiceImpl extends ServiceImpl<HoneyPotReleaseMappe
                 unlockedRate  = todayHoneyInPool.divide(BigDecimal.valueOf(currentStakedAmount), 2, RoundingMode.DOWN);
             }else {
                 unlockedRate = BigDecimal.ZERO;
+                todayHoneyInPool = BigDecimal.ZERO;
             }
             HoneyPotPoolVO honeyPotPoolVO = new HoneyPotPoolVO();
             honeyPotPoolVO.setPoolId(honeyPotRelease.getId());
