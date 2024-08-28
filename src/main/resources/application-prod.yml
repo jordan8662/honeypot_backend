@@ -16,3 +16,13 @@ spring:
         url: jdbc:mysql://pc-j6cvu07540iv7xcvc.rwlb.rds.aliyuncs.com:3306/honey_pot?characterEncoding=UTF-8&useSSL=false&allowMultiQueries=true
         username: db_temp
         password: Daobase2024
+contract:
+  owner: ""
+  privateKey: ""
+  honeypot: ""
+  chainIdOnBase: 8453
+  purchaseOnBase: ""
+  chainIdOnETH: 1
+  purchaseOnETH: ""
+  chainIdOnBNB: 56
+  purchaseOnBNB: ""
