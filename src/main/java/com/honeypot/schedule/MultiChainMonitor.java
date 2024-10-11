@@ -116,7 +116,7 @@ public class MultiChainMonitor {
         BigInteger currentBlock = startBlock;
         try {
             if (logs == null || logs.size() == 0) {
-                honeyPotPurchaseLogService.updateLatestBlock(chain, currentBlock+1);
+                honeyPotPurchaseLogService.updateLatestBlock(chain, currentBlock+BigInteger.one());
                 return;
             }
             for (EthLog.LogResult logResult : logs) {
