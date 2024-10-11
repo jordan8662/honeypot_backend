@@ -115,6 +115,10 @@ public class MultiChainMonitor {
         List<EthLog.LogResult> logs = send.getLogs();
         BigInteger currentBlock = startBlock;
         try {
+            if (logs == null || logs.size() == 0) {
+                honeyPotPurchaseLogService.updateLatestBlock(chain, currentBlock+1);
+                return;
+            }
             for (EthLog.LogResult logResult : logs) {
                 Log logData = (Log) logResult;
                 BigInteger logIndex = logData.getLogIndex();
