@@ -11,12 +11,12 @@ logging:
   level:
     mybatis: DEBUG
 contract:
-  owner: "0xdb0f26feeed152d16145dcfcee9bfa4e918434e2"
-  privateKey: "0xb340efb12f1789119d4247adc6daac2f0efa4212695f4e021d9519fe004c42fb"
-  honeypot: "0x1DdAbA63f0cd6bAa96aFb272CAD7Eb457a9c0248"
+  owner: "0xe9f0f9668ec1c6b63a011aab3cd8b002320ebadb"
+  privateKey: "92a3171860bd4643c357dcec6dd927532dd7dac98febd8d5782eea0c03b54796"
+  honeypot: "0x62c07F0d5d3F3e06d50a68bBC58012b21d09f1b3"
   chainIdOnBase: 84532
-  purchaseOnBase: "0xA7240952f8B99E516FaD625DECfd7dA64992CFA8"
+  purchaseOnBase: "0x794e4a68306461833c88b551a7331E9758Ac24bF"
   chainIdOnETH: 11155111
-  purchaseOnETH: "0x192bC2C301d7e111DEcC736Fb849c93683A7Ef53"
+  purchaseOnETH: "0xAF3E147Bb6027f401cAC6c7Ab70403486BedD81b"
   chainIdOnBNB: 97
-  purchaseOnBNB: "0x9b40b0F37f6698F954f6624A4B535131278F0eb4"
+  purchaseOnBNB: "0xd2BA4764677d9b7CBbea862B8Afff20Ef0Fb6e33"
